@@ -26,6 +26,11 @@ RAW_DIR = DATA_DIR / "uci_raw" / "uci_raw_data"
 UCI_DIR = DATA_DIR / "uci_har" / "UCI HAR Dataset"
 CACHE_DIR = DATA_DIR / "cache"
 
+
+def available() -> bool:
+    """True if both datasets (P raw recordings and official UCI HAR) are present under data/."""
+    return RAW_DIR.is_dir() and UCI_DIR.is_dir()
+
 TEST_USERS_P = (2, 4, 9, 10, 12, 13, 18, 20, 24)
 VAL_SUBJECTS_C = (1, 11, 21, 30)
 CLASS_NAMES = ["Walking", "Upstairs", "Downstairs", "Sitting", "Standing", "Lying"]

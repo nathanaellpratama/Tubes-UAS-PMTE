@@ -6,3 +6,8 @@ __pycache__/
 .ipynb_checkpoints/
 *.pdf
 results/quick/
+
+# private working notes (kept on disk, not published)
+ANALISIS_DAN_ROADMAP.md
+RINGKASAN_HASIL.md
+PENJELASAN_REPLIKASI.md
