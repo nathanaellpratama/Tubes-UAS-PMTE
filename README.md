@@ -153,7 +153,7 @@ Metode usulan (modifikasi atau pengganti arsitektur Ignatov) sedang dikerjakan. 
 2. Sisipkan satu sel di paling atas agar folder `src/` dan `results/` tersedia, lalu jalankan *Runtime → Run all*:
 
    ```python
-   !git clone -q https://github.com/<akun>/<nama-repo>.git /content/repo   # ganti dengan URL repositori ini
+   !git clone -q https://github.com/nathanaellpratama/Tubes-UAS-PMTE.git /content/repo
    %cd /content/repo
    ```
 
