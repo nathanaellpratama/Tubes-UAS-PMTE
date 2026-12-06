@@ -2,10 +2,16 @@
 from __future__ import annotations
 
 import math
+import warnings
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+# PyTorch warns that padding='same' with an even kernel (16) may copy the input. Only the gate check
+# (checks.py: TF SAME vs torch 'same') uses padding='same'; the model pads explicitly. The warning text
+# contains local install paths, so it is filtered for clean notebook output.
+warnings.filterwarnings("ignore", message=r"Using padding='same' with even kernel lengths", category=UserWarning)
 
 
 def apply_layout(x: torch.Tensor, layout: str) -> torch.Tensor:

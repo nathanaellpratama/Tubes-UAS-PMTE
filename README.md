@@ -67,7 +67,7 @@ Pre-processed arrays are cached in `data/cache/` on first use.
 ```powershell
 conda activate tubes-har
 python -m src.checks                                   # gate checks -> results/gate_checks.json
-python -m src.run_experiments --suite main --quick     # 2000-iteration smoke test (results/quick/)
+python -m src.run_experiments --suite main --quick     # 2000-iteration smoke test (results/quick/, git-ignored)
 python -m src.run_experiments --suite main             # 8 runs x 100k iterations
 python -m src.run_experiments --suite ablation         # 27 runs (use --group 1,2,3 to prioritise)
 python -m src.run_experiments --suite phase0 --cheapest_first   # 57 runs: Table 5-P, 10-fold CV, CNN analysis

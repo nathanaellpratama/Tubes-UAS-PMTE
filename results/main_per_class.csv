@@ -1,4 +1,4 @@
-class,paper acc,paper F1,P acc,P F1,C acc,C F1
+﻿class,paper acc,paper F1,P acc,P F1,C acc,C F1
 Walking,99.4,99.6,99.6,99.6,96.77,98.36
 Upstairs,100.0,99.47,99.79,99.26,98.3,98.72
 Downstairs,98.81,99.04,98.57,99.04,99.76,97.1

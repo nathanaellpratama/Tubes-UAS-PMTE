@@ -1,4 +1,4 @@
-run,selection,n_seeds,acc_mean,acc_std,macro_f1_mean,macro_f1_std,paper,Δ vs paper,params,acc_per_seed
+﻿run,selection,n_seeds,acc_mean,acc_std,macro_f1_mean,macro_f1_std,paper,Δ vs paper,params,acc_per_seed
 P author layout (max-over-test),max_over_test,3,97.43846753536029,0.18401505336739066,97.50587059254322,0.20151629286406525,97.63,-0.19153246463970675,6489674,"[97.23, 97.56, 97.53]"
 P correct layout (max-over-test),max_over_test,3,97.63893529346252,0.18401505336739066,97.68772700008587,0.1918611956053718,97.63,0.008935293462528193,6489674,"[97.76, 97.43, 97.73]"
 P author layout (last),last_iter,3,96.64773360062367,0.07716007606945229,96.7156109550886,0.08275288690132716,97.63,-0.9822663993763285,6489674,"[96.69, 96.56, 96.69]"
