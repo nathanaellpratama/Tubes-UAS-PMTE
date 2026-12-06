@@ -27,7 +27,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Alternatif:** tanpa pembulatan (selisih sangat kecil, lihat `results/gate_checks.json`).
 
 ### D5. Histogram dibagi N
-- **Keputusan:** histogram 10 bin dibagi panjang jendela N, seperti di paper/PLAN.
+- **Keputusan:** histogram 10 bin dibagi panjang jendela N, seperti di paper/rencana kerja.
 - **Alasan:** di MATLAB `Extract_basic_features` dipanggil dengan vektor BARIS, sehingga `n = size(x,1) = 1` dan histogram yang ditulis sebenarnya hitungan mentah. Karena semua fitur di-z-score setelahnya, faktor skala konstan tidak mengubah input model sama sekali. Dicatat sebagai temuan kecil.
 - **Alternatif:** tanpa pembagian (hasil identik setelah z-score).
 
@@ -38,7 +38,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 
 ### D7. Batas bin histogram
 - **Keputusan:** aritmetika identik dengan jalur cepat `np.histogram(range=(min,max))` (termasuk koreksi tepi). MATLAB `hist` memakai titik tengah bin; perbedaan hanya mungkin untuk sampel yang tepat berada di tepi bin.
-- **Alasan:** PLAN §3.1 menetapkan `np.histogram`.
+- **Alasan:** Rencana kerja menetapkan `np.histogram`.
 
 ## Model / training
 
@@ -51,7 +51,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Alasan:** TF meratakan `h_pool1` berbentuk (B,1,32,196) dengan filter sebagai sumbu tercepat. Secara matematis tidak berpengaruh (FC penuh), tetapi menjaga kesetaraan bobot dengan kode asli.
 
 ### D10. Loss memakai `F.cross_entropy(reduction='sum')`
-- **Keputusan:** sesuai PLAN. Kode asli menghitung `-sum(y*log(clip(softmax,1e-10,1)))`; klip 1e-10 hanya berpengaruh bila probabilitas kelas benar < 1e-10 (gradien jadi nol di TF). Perbedaan dianggap dapat diabaikan.
+- **Keputusan:** sesuai rencana kerja. Kode asli menghitung `-sum(y*log(clip(softmax,1e-10,1)))`; klip 1e-10 hanya berpengaruh bila probabilitas kelas benar < 1e-10 (gradien jadi nol di TF). Perbedaan dianggap dapat diabaikan.
 
 ### D11. Seleksi checkpoint
 - **P:** max-over-test dengan aturan kode asli (`if max_accuracy < acc`, jadi kemunculan PERTAMA dari nilai maksimum). Dilaporkan bersama akurasi di iterasi terakhir (99.999).
@@ -69,7 +69,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 
 ### D14. Run dijalankan berurutan, bukan paralel
 - **Keputusan:** satu proses training pada satu waktu (`scripts/run_pipeline.ps1`: MAIN → ablation 1–3 → ablation 4–5 → benchmark).
-- **Alasan:** dua proses paralel di GPU yang sama (WDDM) memberi ~20 ms/iter per proses, lebih lambat dari dua run berurutan. Urutan ini juga sesuai prioritas PLAN §6 (butir 1–3 dulu karena estimasi ablation > 6 jam akibat throttling).
+- **Alasan:** dua proses paralel di GPU yang sama (WDDM) memberi ~20 ms/iter per proses, lebih lambat dari dua run berurutan. Urutan ini juga sesuai prioritas rencana kerja (butir 1–3 dulu karena estimasi ablation > 6 jam akibat throttling).
 
 ### D15. Latensi CPU diukur dengan flush-to-zero (FTZ) subnormal
 - **Keputusan:** `src/benchmark.py` mengukur CPU dua kali: `cpu` (default) dan `cpu_ftz` (`torch.set_flush_denormal(True)`); tabel utama memakai `cpu_ftz`, angka tanpa FTZ tetap dilaporkan.
@@ -80,7 +80,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Keputusan:** saat benchmark, `allow_tf32` untuk matmul dibiarkan default PyTorch (False); konvolusi cuDNN default TF32. Benchmark dijalankan setelah semua training selesai (GPU idle).
 
 ### D17. Baris "CNN+stat+centering" pada ablation Tabel 5, dropout, dan acc-only memakai ulang run MAIN `C_correct_w128` seed 0–2
-- **Alasan:** konfigurasi identik (PLAN §6 butir 3); hanya seed 0–2 yang dipakai agar setara dengan 3 seed ablation. Angka MAIN 5-seed (97,23 ± 0,33) sedikit berbeda dari versi 3-seed (97,17 ± 0,39).
+- **Alasan:** konfigurasi identik (rencana kerja); hanya seed 0–2 yang dipakai agar setara dengan 3 seed ablation. Angka MAIN 5-seed (97,23 ± 0,33) sedikit berbeda dari versi 3-seed (97,17 ± 0,39).
 
 ### D18. Folder tambahan `scripts/`
 - **Keputusan:** `scripts/run_pipeline.ps1` (urutan run yang benar-benar dipakai), `scripts/build_nb01.py`/`build_nb02.py` (membangkitkan notebook), `scripts/nb0*_discussion.md` (teks diskusi yang disisipkan ke notebook).
@@ -91,7 +91,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Alasan:** paper berhak cipta (Elsevier) dan repo direncanakan menjadi repo GitHub untuk pengumpulan (fase 6); README cukup mencantumkan DOI.
 - **Alternatif:** commit PDF bila repo tetap privat.
 
-## Fase 1 lanjutan (rencana kerja)
+## Fase 1 lanjutan (rencana kerja, bagian 0)
 
 ### D20. Tabel 5 di protokol P
 - **Keputusan:** 5 varian (`P_t5_cnn`, `_center`, `_norm`, `_stat`, `_stat_norm`; 3 seed) dengan resep `P_author_w128` (data penulis, layout author, fitur test di-z-score dengan statistik test sendiri, max-over-test + iterasi terakhir). "CNN+stat+centering" = `P_author_w128` yang sudah ada. Pra-pemrosesan diterapkan per kanal sensor SEBELUM reshape layout author (sama dengan kode asli: `norm()` dijalankan per blok kanal lalu `tf.reshape`).
