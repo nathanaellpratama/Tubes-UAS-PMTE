@@ -37,23 +37,34 @@ class IgnatovCNN(nn.Module):
     def __init__(self, in_channels: int = 6, window: int = 128, n_filters: int = 196,
                  kernel: int = 16, pool: int = 4, n_features: int = 40, n_hidden: int = 1024,
                  n_classes: int = 6, dropout_p: float = 0.95, use_stats: bool = True,
-                 use_conv: bool = True, layout: str = "correct"):
+                 use_conv: bool = True, layout: str = "correct", activation: str = "relu",
+                 extra_conv: bool = False, extra_fc: bool = False, pool2: int = 2):
         super().__init__()
         self.layout, self.use_stats, self.use_conv = layout, use_stats, use_conv
         self.window, self.kernel, self.pool = window, kernel, pool
+        self.act = {"relu": F.relu, "tanh": torch.tanh, "sigmoid": torch.sigmoid}[activation]
         self.conv_pad = tf_same_pad(window, kernel, 1)              # (7, 8) for k=16 (TF SAME)
         self.pool_pad = tf_same_pad(window, pool, pool)             # (0, 0) for W=128, (1, 1) for W=50
         flat = 0
         if use_conv:
             self.conv = nn.Conv1d(in_channels, n_filters, kernel, stride=1, padding=0)
-            flat += math.ceil(window / pool) * n_filters
+            length = math.ceil(window / pool)
+            if extra_conv:
+                # second block (configuration not given in the paper, see DECISIONS D24)
+                self.conv2 = nn.Conv1d(n_filters, n_filters, kernel, stride=1, padding=0)
+                self.conv2_pad = tf_same_pad(length, kernel, 1)
+                self.pool2, self.pool2_pad = pool2, tf_same_pad(length, pool2, pool2)
+                length = math.ceil(length / pool2)
+            flat += length * n_filters
         else:
             flat += in_channels * window                            # raw (pre-processed) signal
+        self.extra_conv = extra_conv and use_conv
         if use_stats:
             flat += n_features
         self.flat_dim = flat
         self.fc1 = nn.Linear(flat, n_hidden)
         self.drop = nn.Dropout(dropout_p)
+        self.fc1b = nn.Linear(n_hidden, n_hidden) if extra_fc else None
         self.fc2 = nn.Linear(n_hidden, n_classes)
         self.reset_parameters()
 
@@ -69,19 +80,25 @@ class IgnatovCNN(nn.Module):
         h = apply_layout(x, self.layout)                            # (B, C, W)
         if self.use_conv:
             h = F.pad(h, self.conv_pad)
-            h = F.relu(self.conv(h))
+            h = self.act(self.conv(h))
             if self.pool_pad != (0, 0):
-                # TF max-pool SAME ignores padding; after ReLU (>=0) zero padding is equivalent
-                h = F.pad(h, self.pool_pad)
+                # TF max-pool SAME ignores padding -> pad with -inf (= zero padding after ReLU)
+                h = F.pad(h, self.pool_pad, value=float("-inf"))
             h = F.max_pool1d(h, self.pool, self.pool)               # (B, 196, ceil(W/4))
+            if self.extra_conv:
+                h = self.act(self.conv2(F.pad(h, self.conv2_pad)))
+                if self.pool2_pad != (0, 0):
+                    h = F.pad(h, self.pool2_pad, value=float("-inf"))
+                h = F.max_pool1d(h, self.pool2, self.pool2)
             # TF flattens NHWC (time-major, filters fastest); keep same order for fidelity
             h = h.permute(0, 2, 1).reshape(h.shape[0], -1)
         else:
             h = h.permute(0, 2, 1).reshape(h.shape[0], -1)
         if self.use_stats:
             h = torch.cat([h, feats], dim=1)
-        h = F.relu(self.fc1(h))
-        h = self.drop(h)
+        h = self.drop(self.act(self.fc1(h)))
+        if self.fc1b is not None:
+            h = self.drop(self.act(self.fc1b(h)))
         return self.fc2(h)
 
 

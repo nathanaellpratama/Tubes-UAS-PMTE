@@ -90,3 +90,46 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Keputusan:** `*.pdf` ditambahkan ke `.gitignore` (paper Ignatov dan panduan tugas tetap ada di folder lokal, tidak dihapus).
 - **Alasan:** paper berhak cipta (Elsevier) dan repo direncanakan menjadi repo GitHub untuk pengumpulan (fase 6); README cukup mencantumkan DOI.
 - **Alternatif:** commit PDF bila repo tetap privat.
+
+## Fase 1 lanjutan (rencana kerja)
+
+### D20. Tabel 5 di protokol P
+- **Keputusan:** 5 varian (`P_t5_cnn`, `_center`, `_norm`, `_stat`, `_stat_norm`; 3 seed) dengan resep `P_author_w128` (data penulis, layout author, fitur test di-z-score dengan statistik test sendiri, max-over-test + iterasi terakhir). "CNN+stat+centering" = `P_author_w128` yang sudah ada. Pra-pemrosesan diterapkan per kanal sensor SEBELUM reshape layout author (sama dengan kode asli: `norm()` dijalankan per blok kanal lalu `tf.reshape`).
+- **Alternatif:** layout correct (tidak dipilih: paper dibuat dengan kode ber-layout author).
+
+### D21. 10-fold CV berbasis subjek (0b)
+- **Keputusan:** data P dari 30 subjek (train+test penulis digabung), fold f = subjek {f+1, f+11, f+21} (subjek diurutkan menurut ID, indeks f, f+10, f+20). Satu seed (0) per fold, 100k iterasi, resep `P_author_w128`. Fitur fold yang ditahan di-z-score dengan statistik fold itu sendiri (meniru perlakuan test di kode penulis). Dilaporkan max-over-test dan iterasi terakhir per fold.
+- **Alasan:** paper tidak menjelaskan pembagian fold; pembagian tetap dan berselang ini memberi 3 subjek per fold dan bisa direproduksi.
+- **Alternatif:** fold acak; z-score dengan statistik train fold.
+
+### D22. Sapuan dropout dinyatakan dalam `keep_prob`
+- **Keputusan:** `keep_prob` ∈ {0,02; 0,1; 0,3; 0,5; 0,8; 1,0} → `dropout_p = 1 − keep_prob`; 0,05 = `P_author_w128_s0`. Run ID `P_keepXXX_s0` (XXX = keep_prob × 100).
+- **Alasan:** Gambar 6 paper berlabel "Dropout rate", tetapi titik 1,0 bernilai ±95,5%. Dengan *rate* 1,0 semua unit tersembunyi dibuang sehingga model tidak bisa belajar, jadi sumbu itu hampir pasti `keep_prob` (yang dipakai `tf.nn.dropout` di kode). Sapuan ini menguji tafsiran tersebut.
+
+### D23. Tiny CNN dan sapuan arsitektur memakai dropout default (keep_prob 0,05)
+- **Keputusan:** "parameter lain default" ditafsirkan sebagai resep `P_author_w128` utuh, termasuk dropout 95%, juga untuk FC 8/32 neuron dan tiny CNN (32 neuron, ±1,6 unit aktif per langkah).
+- **Alasan:** paper tidak menyebut penyesuaian dropout untuk jaringan kecil.
+- **Alternatif:** menskalakan dropout dengan lebar FC (tidak dilakukan; di luar plan).
+
+### D24. Varian arsitektur dari teks §4.3
+- **+1 konvolusi:** Conv1d(196→196, k=16, TF SAME) + aktivasi + MaxPool(2) setelah blok pertama → panjang 16, flatten 16×196 + 40 = 3176 (parameter 3.893.262, lebih kecil dari model asli karena FC1 menyempit).
+- **+1 FC:** FC1(6312→1024) → aktivasi → dropout → FC1b(1024→1024) → aktivasi → dropout(p sama) → softmax. L2 tetap hanya pada FC1 (seperti kode).
+- **tanh / sigmoid:** menggantikan ReLU di konvolusi DAN di lapis FC tersembunyi.
+- **Alasan:** konfigurasi tidak dijelaskan di paper (rencana kerja meminta konvolusi 196×16 + ReLU + pool 2 dan FC 1024 kedua).
+
+### D25. Padding max-pool SAME memakai −∞
+- **Keputusan:** padding pool (bila ada) diisi −∞, bukan 0.
+- **Alasan:** setara dengan TF (padding diabaikan) untuk aktivasi apa pun, termasuk tanh yang bisa negatif. Untuk ReLU identik dengan implementasi sebelumnya, jadi hasil W=50 tidak berubah.
+
+### D26. Nilai Gambar 3–6 paper dibaca manual
+- **Keputusan:** nilai kurva dibaca kira-kira dari PDF (presisi ±0,2 poin) dan disimpan di `src/report.py` (`PAPER_FIGS`). Perbandingan difokuskan pada pola/tren; klaim numerik dari teks (96,62; 97,35; 97,11; 97,26; 97,33; +1,5%) dibandingkan langsung.
+- **Catatan:** `pymupdf` dipasang di env hanya untuk merender halaman PDF (tidak dipakai kode proyek).
+
+### D27. Urutan run "termurah dulu"
+- **Keputusan:** run fase 0 diurutkan menurut estimasi MAC per sampel (`run_experiments.est_macs`, `--cheapest_first`). Satu proses berurutan; suhu GPU dicatat tiap 10 menit di `logs/gpu_temp.log` (`scripts/gpu_temp_logger.ps1`).
+
+### D28. Diagnostik tambahan: dropout pada FC sempit (grup `diag`, 4 run)
+- **Pemicu:** dengan resep default (D23), tiny CNN = 89,69 ± 0,74% (paper 96,62), FC 32 neuron = 89,11% (paper ±97,3), FC 8 neuron = 64,72% (paper ±94,6), padahal sapuan filter, kernel, dan FC lebar cocok dengan paper.
+- **Hipotesis:** `keep_prob` 0,05 menyisakan rata-rata $0{,}05H$ unit per langkah, yaitu 1,6 unit untuk $H=32$ dan 0,4 untuk $H=8$. Jaringan praktis tidak bisa belajar, sehingga paper kemungkinan tidak memakai dropout 95% untuk Gambar 4 dan tiny CNN.
+- **Keputusan:** tambah 4 run seed 0 dengan resep P yang sama, hanya `keep_prob` diubah: `P_tiny_keep050_s0`, `P_tiny_keep100_s0`, `P_hid32_keep050_s0`, `P_hid8_keep050_s0` (`--group diag`). Hasil default (D23) TETAP dilaporkan sebagai replikasi utama Gambar 4/tiny CNN, dan run diagnostik dilaporkan terpisah (nb02 §7.1).
+- **Alasan:** murah (±4 menit per run) dan menjelaskan satu-satunya ketidakcocokan besar di analisis CNN. Ini bukan tuning terhadap test: nilai 0,5 dan 1,0 ditetapkan sebelum run (nilai standar), tanpa pencarian.

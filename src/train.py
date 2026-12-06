@@ -41,6 +41,15 @@ class Config:
     round_signal: bool = True      # P only: dlmwrite 'precision', 4
     feature_stats: str = ""        # "" -> "own" for P (author), "train" for C
     tf32: bool = True              # TF32 tensor cores for matmul (cuDNN conv uses TF32 by default anyway)
+    # --- architecture (defaults = Ignatov 2018 UCI model) ---
+    n_filters: int = 196
+    kernel: int = 16
+    n_hidden: int = 1024
+    activation: str = "relu"       # "relu" | "tanh" | "sigmoid" (conv and hidden FC)
+    extra_conv: bool = False       # + Conv(196, k16, SAME) + act + MaxPool(2)
+    extra_fc: bool = False         # + second hidden FC (n_hidden) + act + dropout
+    # --- P only: custom held-out subjects (subject-wise CV); None = official test users ---
+    test_users: list | None = None
     extra: dict = field(default_factory=dict)
 
 
@@ -66,6 +75,12 @@ def prepare_data(cfg: Config) -> dict:
     if cfg.protocol == "P":
         d = load_P(cfg.window, round_signal=cfg.round_signal)
         splits = {"train": d["train"], "test": d["test"]}
+        if cfg.test_users is not None:            # re-split all 30 subjects (subject-wise CV)
+            keys = ("X", "feats", "y", "subject")
+            allp = {k: np.concatenate([d["train"][k], d["test"][k]]) for k in keys}
+            is_te = np.isin(allp["subject"], list(cfg.test_users))
+            splits = {"train": {k: v[~is_te] for k, v in allp.items()},
+                      "test": {k: v[is_te] for k, v in allp.items()}}
         fs = cfg.feature_stats or "own"
     else:
         d = load_C()
@@ -83,7 +98,9 @@ def prepare_data(cfg: Config) -> dict:
 
 def build_model(cfg: Config, n_channels: int) -> IgnatovCNN:
     return IgnatovCNN(in_channels=n_channels, window=cfg.window, dropout_p=cfg.dropout_p,
-                      use_stats=cfg.use_stats, use_conv=cfg.use_conv, layout=cfg.layout)
+                      use_stats=cfg.use_stats, use_conv=cfg.use_conv, layout=cfg.layout,
+                      n_filters=cfg.n_filters, kernel=cfg.kernel, n_hidden=cfg.n_hidden,
+                      activation=cfg.activation, extra_conv=cfg.extra_conv, extra_fc=cfg.extra_fc)
 
 
 @torch.no_grad()
