@@ -88,10 +88,10 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 
 ### D19. PDF tidak di-commit
 - **Keputusan:** `*.pdf` ditambahkan ke `.gitignore` (paper Ignatov dan panduan tugas tetap ada di folder lokal, tidak dihapus).
-- **Alasan:** paper berhak cipta (Elsevier) dan repo direncanakan menjadi repo GitHub untuk pengumpulan (fase 6); README cukup mencantumkan DOI.
+- **Alasan:** paper berhak cipta (Elsevier) dan repo direncanakan menjadi repo GitHub untuk pengumpulan tugas; README cukup mencantumkan DOI.
 - **Alternatif:** commit PDF bila repo tetap privat.
 
-## Fase 1 lanjutan (rencana kerja, bagian 0)
+## Fase 1 — eksperimen pelengkap replikasi
 
 ### D20. Tabel 5 di protokol P
 - **Keputusan:** 5 varian (`P_t5_cnn`, `_center`, `_norm`, `_stat`, `_stat_norm`; 3 seed) dengan resep `P_author_w128` (data penulis, layout author, fitur test di-z-score dengan statistik test sendiri, max-over-test + iterasi terakhir). "CNN+stat+centering" = `P_author_w128` yang sudah ada. Pra-pemrosesan diterapkan per kanal sensor SEBELUM reshape layout author (sama dengan kode asli: `norm()` dijalankan per blok kanal lalu `tf.reshape`).
@@ -126,7 +126,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Catatan:** `pymupdf` dipasang di env hanya untuk merender halaman PDF (tidak dipakai kode proyek).
 
 ### D27. Urutan run "termurah dulu"
-- **Keputusan:** run fase 0 diurutkan menurut estimasi MAC per sampel (`run_experiments.est_macs`, `--cheapest_first`). Satu proses berurutan; suhu GPU dicatat tiap 10 menit di `logs/gpu_temp.log` (`scripts/gpu_temp_logger.ps1`).
+- **Keputusan:** run pelengkap Fase 1 (suite `phase1_extra`) diurutkan menurut estimasi MAC per sampel (`run_experiments.est_macs`, `--cheapest_first`). Satu proses berurutan; suhu GPU dicatat tiap 10 menit di `logs/gpu_temp.log` (`scripts/gpu_temp_logger.ps1`).
 
 ### D28. Diagnostik tambahan: dropout pada FC sempit (grup `diag`, 4 run)
 - **Pemicu:** dengan resep default (D23), tiny CNN = 89,69 ± 0,74% (paper 96,62), FC 32 neuron = 89,11% (paper ±97,3), FC 8 neuron = 64,72% (paper ±94,6), padahal sapuan filter, kernel, dan FC lebar cocok dengan paper.

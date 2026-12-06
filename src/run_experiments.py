@@ -2,6 +2,7 @@
 
     python -m src.run_experiments --suite main [--quick] [--only REGEX] [--force]
     python -m src.run_experiments --suite ablation [--group 1,2,3]
+    python -m src.run_experiments --suite phase1_extra [--group t5p,cv10,core,full,diag] [--cheapest_first] [--list]
 
 Finished runs (results/<run_id>.json present) are skipped unless --force.
 """
@@ -64,7 +65,7 @@ def cv10_folds(n_subjects: int = 30, k: int = 10):
     return [subj[f::k] for f in range(k)]
 
 
-def phase0_suite(groups=("t5p", "cv10", "core", "full", "diag")):
+def phase1_extra_suite(groups=("t5p", "cv10", "core", "full", "diag")):
     P = dict(protocol="P", layout="author", window=128)
     runs = []
     if "t5p" in groups:                         # rencana kerja 0: Table 5 under protocol P
@@ -107,10 +108,10 @@ def est_macs(cfg: Config) -> float:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--suite", choices=["main", "ablation", "phase0"], required=True)
+    ap.add_argument("--suite", choices=["main", "ablation", "phase1_extra"], required=True)
     ap.add_argument("--quick", action="store_true", help="2000 iterations smoke test")
     ap.add_argument("--only", default=None, help="regex filter on run_id")
-    ap.add_argument("--group", default=None, help="ablation: 1,2,3,4,5 | phase0: t5p,cv10,core,full,diag")
+    ap.add_argument("--group", default=None, help="ablation: 1,2,3,4,5 | phase1_extra: t5p,cv10,core,full,diag")
     ap.add_argument("--cheapest_first", action="store_true", help="sort runs by estimated MACs")
     ap.add_argument("--list", action="store_true", help="print runs (params, MACs) and exit")
     ap.add_argument("--force", action="store_true")
@@ -127,7 +128,7 @@ def main(argv=None):
     elif a.suite == "ablation":
         runs = ablation_suite(tuple(int(g) for g in (a.group or "1,2,3,4,5").split(",")))
     else:
-        runs = phase0_suite(tuple((a.group or "t5p,cv10,core,full,diag").split(",")))
+        runs = phase1_extra_suite(tuple((a.group or "t5p,cv10,core,full,diag").split(",")))
     if a.only:
         runs = [r for r in runs if re.search(a.only, r.run_id)]
     if a.cheapest_first:

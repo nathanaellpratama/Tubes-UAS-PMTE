@@ -51,7 +51,7 @@ src/
   models.py          IgnatovCNN (+ the author's input-layout reshape, TF "SAME" padding)
   train.py           training loop faithful to cnn_uci.py (sum CE + L2 on FC1, Adam, 100k iters, batch 200 with replacement)
   metrics.py         accuracy, per-class F1/recall, confusion matrix, timing helpers
-  run_experiments.py MAIN, ABLATION and PHASE0 suites (CLI; --cheapest_first, --list, --group)
+  run_experiments.py MAIN, ABLATION and PHASE1_EXTRA suites (CLI; --cheapest_first, --list, --group)
   benchmark.py       latency (batch=1, CPU/GPU, model-only and end-to-end) and GPU throughput
   checks.py          gate checks (window counts, shapes, parameter count, padding, layout)
   report.py          tables / figures for the notebooks
@@ -61,7 +61,7 @@ notebooks/
                                10-fold subject CV, CNN analysis of paper Sec. 4.3 / Figs. 3-6)
 scripts/
   run_pipeline.ps1   runs MAIN -> ABLATION -> benchmark sequentially (what was used for the reported results)
-  run_phase0.ps1     runs the PHASE0 suite (57 runs incl. diag, cheapest first) -> logs/phase0.log
+  run_phase1_extra.ps1 runs the PHASE1_EXTRA suite (57 runs incl. diag, cheapest first) -> logs/phase1_extra.log
   gpu_temp_logger.ps1 logs GPU temperature / clock / throttling every 10 min while a pipeline PID is alive
   build_nb01.py, build_nb02.py  generate the notebooks (narrative in nb01_discussion.md, nb02_discussion.md)
 results/             per-run JSON (config, curves, metrics, test predictions), CSV tables (UTF-8 with BOM), figures/, timing_*.json
@@ -107,19 +107,19 @@ python -m src.checks                                   # gate checks -> results/
 python -m src.run_experiments --suite main --quick     # 2000-iteration smoke test (results/quick/, git-ignored)
 python -m src.run_experiments --suite main             # 8 runs x 100k iterations
 python -m src.run_experiments --suite ablation         # 27 runs (use --group 1,2,3 to prioritise)
-python -m src.run_experiments --suite phase0 --cheapest_first   # 57 runs: Table 5-P, 10-fold CV, CNN analysis
-python -m src.run_experiments --suite phase0 --group cv10 --list # show runs of one group with params / MACs
+python -m src.run_experiments --suite phase1_extra --cheapest_first   # 57 runs: Table 5-P, 10-fold CV, CNN analysis
+python -m src.run_experiments --suite phase1_extra --group cv10 --list # show runs of one group with params / MACs
 python -m src.benchmark --runs P_author_w128_s0 C_correct_w128_s0
 python scripts\build_nb01.py; python scripts\build_nb02.py
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=tubes-har notebooks\01_replikasi_ignatov.ipynb
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=tubes-har notebooks\02_ablasi_replikasi.ipynb
 ```
 
-PHASE0 groups (`--group`, comma-separated): `t5p` (Table 5 under protocol P, 5 variants x 3 seeds), `cv10` (10-fold subject-wise CV on the 30 subjects of dataset P, fold *f* = subjects {f+1, f+11, f+21}), `core` (tiny CNN x 3 seeds, keep_prob sweep), `full` (filters / hidden neurons / kernel sweeps, +1 conv, +1 FC, tanh, sigmoid), `diag` (narrow FC nets with keep_prob 0.5 / 1.0, DECISIONS D28). All use the protocol-P recipe; the run IDs are listed in `src/run_experiments.py`.
+PHASE1_EXTRA groups (complementary phase-1 replication experiments; `--group`, comma-separated): `t5p` (Table 5 under protocol P, 5 variants x 3 seeds), `cv10` (10-fold subject-wise CV on the 30 subjects of dataset P, fold *f* = subjects {f+1, f+11, f+21}), `core` (tiny CNN x 3 seeds, keep_prob sweep), `full` (filters / hidden neurons / kernel sweeps, +1 conv, +1 FC, tanh, sigmoid), `diag` (narrow FC nets with keep_prob 0.5 / 1.0, DECISIONS D28). All use the protocol-P recipe; the run IDs are listed in `src/run_experiments.py`.
 
 or simply `powershell -ExecutionPolicy Bypass -File scripts\run_pipeline.ps1` for the whole chain. Finished runs are skipped (delete `results/<run_id>.json` or pass `--force` to retrain). The notebooks only read `results/` when `RETRAIN = False` (default). **Do not set `RETRAIN = True`** unless you really want to retrain every run inside the notebook (±12+ GPU hours; requires `data/`).
 
-Phase 0 took 7 h 53 min for the first 53 runs (+ ~16 min for the 4 `diag` runs) (3.6-23 min each; the GPU ran at 86-88 °C with software thermal slowdown the whole time). Training time: ~5.5 ms/iteration on a cool RTX 3060 Laptop GPU (≈9 min per 100k-iteration run); under sustained load the laptop GPU throttled thermally to ~22 ms/iteration (≈38 min per run).
+The phase-1 extra suite took 7 h 53 min for the first 53 runs (+ ~16 min for the 4 `diag` runs) (3.6-23 min each; the GPU ran at 86-88 °C with software thermal slowdown the whole time). Training time: ~5.5 ms/iteration on a cool RTX 3060 Laptop GPU (≈9 min per 100k-iteration run); under sustained load the laptop GPU throttled thermally to ~22 ms/iteration (≈38 min per run).
 
 ### Protocols
 
