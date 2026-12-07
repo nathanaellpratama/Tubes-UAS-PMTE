@@ -68,7 +68,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Alternatif:** FP32 penuh (`tf32=False`, ±1,7× lebih lama), atau AMP bf16 (lebih cepat, deviasi numerik lebih besar).
 
 ### D14. Run dijalankan berurutan, bukan paralel
-- **Keputusan:** satu proses training pada satu waktu (`scripts/run_pipeline.ps1`: MAIN → ablation 1–3 → ablation 4–5 → benchmark).
+- **Keputusan:** satu proses training pada satu waktu (urutan: MAIN → ablation 1–3 → ablation 4–5 → benchmark, masing-masing lewat `python -m src.run_experiments` / `python -m src.benchmark`).
 - **Alasan:** dua proses paralel di GPU yang sama (WDDM) memberi ~20 ms/iter per proses, lebih lambat dari dua run berurutan. Urutan ini juga sesuai prioritas rencana kerja (butir 1–3 dulu karena estimasi ablation > 6 jam akibat throttling).
 
 ### D15. Latensi CPU diukur dengan flush-to-zero (FTZ) subnormal
@@ -82,9 +82,9 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 ### D17. Baris "CNN+stat+centering" pada ablation Tabel 5, dropout, dan acc-only memakai ulang run MAIN `C_correct_w128` seed 0–2
 - **Alasan:** konfigurasi identik (rencana kerja); hanya seed 0–2 yang dipakai agar setara dengan 3 seed ablation. Angka MAIN 5-seed (97,23 ± 0,33) sedikit berbeda dari versi 3-seed (97,17 ± 0,39).
 
-### D18. Folder tambahan `scripts/`
-- **Keputusan:** `scripts/run_pipeline.ps1` (urutan run yang benar-benar dipakai), `scripts/build_nb01.py`/`build_nb02.py` (membangkitkan notebook), `scripts/nb0*_discussion.md` (teks diskusi yang disisipkan ke notebook).
-- **Alasan:** notebook dibangkitkan ulang dari skrip supaya narasi dan kode tetap sinkron; notebook hasil eksekusi tetap disimpan dengan output.
+### D18. Skrip bantu lokal (tidak dipublikasikan)
+- **Keputusan:** urutan run, pencatatan suhu GPU, dan pembangkitan notebook dijalankan dengan skrip bantu lokal yang tidak ikut repositori. Repositori hanya memuat kode inti (`src/`), notebook tereksekusi, dan hasil; semua eksperimen bisa diulang dengan `python -m src.run_experiments`.
+- **Alasan:** notebook dibangkitkan dari skrip supaya narasi dan kode tetap sinkron; notebook hasil eksekusi disimpan dengan output sehingga bisa dibaca dan dijalankan ulang (Run All) tanpa skrip tersebut.
 
 ### D19. PDF tidak di-commit
 - **Keputusan:** `*.pdf` ditambahkan ke `.gitignore` (paper Ignatov dan panduan tugas tetap ada di folder lokal, tidak dihapus).
@@ -126,7 +126,7 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Catatan:** `pymupdf` dipasang di env hanya untuk merender halaman PDF (tidak dipakai kode proyek).
 
 ### D27. Urutan run "termurah dulu"
-- **Keputusan:** run pelengkap Fase 1 (suite `phase1_extra`) diurutkan menurut estimasi MAC per sampel (`run_experiments.est_macs`, `--cheapest_first`). Satu proses berurutan; suhu GPU dicatat tiap 10 menit di `logs/gpu_temp.log` (`scripts/gpu_temp_logger.ps1`).
+- **Keputusan:** run pelengkap Fase 1 (suite `phase1_extra`) diurutkan menurut estimasi MAC per sampel (`run_experiments.est_macs`, `--cheapest_first`). Satu proses berurutan; suhu GPU dicatat tiap 10 menit dengan `nvidia-smi` (skrip bantu lokal).
 
 ### D28. Diagnostik tambahan: dropout pada FC sempit (grup `diag`, 4 run)
 - **Pemicu:** dengan resep default (D23), tiny CNN = 89,69 ± 0,74% (paper 96,62), FC 32 neuron = 89,11% (paper ±97,3), FC 8 neuron = 64,72% (paper ±94,6), padahal sapuan filter, kernel, dan FC lebar cocok dengan paper.
