@@ -2,14 +2,14 @@
 
 > **Run All aman (hanya membaca results/, ±beberapa menit). JANGAN set RETRAIN=True: melatih ulang semua run memakan ±12+ jam GPU.**
 >
-> Kedua notebook dapat dijalankan dengan *Run All* tanpa dataset, tanpa checkpoint, dan tanpa GPU: semua tabel dan figur dibangun ulang dari `results/`. Jika folder `data/` tidak ada, sel yang memuat dataset dilewati dan hasil gate check yang tersimpan (`results/gate_checks.json`) ditampilkan sebagai gantinya.
+> Keempat notebook dapat dijalankan dengan *Run All* tanpa dataset, tanpa checkpoint, dan tanpa GPU: semua tabel dan figur dibangun ulang dari `results/`. Jika folder `data/` tidak ada, sel yang memuat dataset dilewati dan hasil gate check yang tersimpan (`results/gate_checks.json`) ditampilkan sebagai gantinya.
 
 Tugas Besar mata kuliah Pembelajaran Mendalam untuk Teknik Elektro (S2, Telkom University), kelompok 10. Proyek ini terdiri atas dua fase:
 
 | Fase | Isi | Status |
 |---|---|---|
 | 1 | Replikasi CNN Ignatov (2018) di UCI HAR (PyTorch), termasuk ablasi dan analisis CNN paper | ✅ selesai |
-| 2 | Metode usulan, dibandingkan dengan replikasi dan dengan paper 2023–2026 di UCI HAR | 🚧 dalam pengerjaan |
+| 2 | Metode usulan (seleksi via CV per subjek, konfirmasi di test resmi), dibandingkan dengan replikasi | ✅ selesai |
 
 Metrik yang dilaporkan: akurasi, F1 per kelas (dan macro-F1), serta waktu inferensi. Setiap keputusan implementasi yang tidak trivial dicatat di [`DECISIONS.md`](DECISIONS.md).
 
@@ -59,6 +59,8 @@ notebooks/
   01_replikasi_ignatov.ipynb   main replication (protocols P and C)
   02_ablasi_replikasi.ipynb    ablations (layout bug, W=50 + per class, Table 5 under P and C, dropout, accelerometer only,
                                10-fold subject CV, CNN analysis of paper Sec. 4.3 / Figs. 3-6)
+  03_seleksi_metode_usulan.ipynb  phase 2 stage A: subject-wise CV of 10 candidates, refinement, 1-SE selection
+  04_konfirmasi_test.ipynb        phase 2 stage B: official test, ablation chain, significance, efficiency
 results/             per-run JSON (config, curves, metrics, test predictions), CSV tables (UTF-8 with BOM), figures/, timing_*.json
 checkpoints/         (git-ignored) best and last weights of every run
 data/                (git-ignored) datasets, see below
@@ -135,15 +137,58 @@ The phase-1 extra suite took 7 h 53 min for the first 53 runs (+ ~16 min for the
 
 ---
 
-## Fase 2 — Metode usulan (dalam pengerjaan)
+## Fase 2 — Metode usulan
 
-Metode usulan (modifikasi atau pengganti arsitektur Ignatov) sedang dikerjakan. Metode ini akan dievaluasi dengan protokol C yang sama seperti baseline replikasi (97,23 ± 0,33%, 5 seed), memakai metrik yang sama (akurasi, F1 per kelas, waktu inferensi, jumlah parameter). Hasilnya akan dibandingkan dalam satu tabel dengan replikasi, paper Ignatov, dan minimal dua paper 2023–2026 yang memakai UCI HAR. Kode dan notebook fase 2 akan ditambahkan ke repositori ini.
+Seleksi dilakukan **tanpa menyentuh test set**: 10 kandidat dievaluasi dengan 5-fold CV per subjek pada 21 subjek train resmi (Tahap A), disempurnakan satu putaran (8 konfigurasi), lalu dipilih dengan aturan 1-SE. Spesifikasi model final dibekukan di [`FINAL_MODEL.md`](FINAL_MODEL.md) dan di-commit **sebelum** evaluasi test (Tahap B). Keputusan D29–D37 ada di `DECISIONS.md`.
+
+**Model final (`A5_it100k`, arsitektur `M3e2e`):** konvolusi multi-skala (k = 4/16/32) + squeeze-excitation pada `body_acc` + giroskop, BiGRU, pooling [mean, max], aliran gravitasi terpisah (tidak di-centering), head M0 (FC 1024, dropout 0,95); **tanpa** 40 fitur statistik. 432.318 parameter (M0: 6,49 juta), resep M0 (Adam 5e-4, 100k iterasi).
+
+| Tahap B, test resmi (protokol C, 5 seed, iterasi terakhir) | Akurasi | Macro F1 | Params | MFLOP | Latensi CPU (model) |
+|---|---|---|---|---|---|
+| M0 Ignatov (Fase 1) | 96,80 ± 0,27 | 96,77 | 6.489.674 | 17,8 | 0,34 ms |
+| M1 = M0 + [GAP, GMP] | 96,54 ± 0,32 | 96,56 | 468.554 | 5,7 | 0,21 ms |
+| M2 = M1 + aliran gravitasi | 96,28 ± 0,51 | 96,31 | 505.962 | 6,2 | 0,30 ms |
+| M3 = M2 + multi-skala + SE | 96,02 ± 0,19 | 96,00 | 508.350 | 6,5 | 0,50 ms |
+| **Final (M3 end-to-end + BiGRU)** | **97,16 ± 0,24** | **97,12** | 432.318 | 12,4 | 3,21 ms |
+
+- Final vs M0: +0,36 poin, lebih baik di kelima seed (paired t-test p = 0,002), tetapi McNemar per seed tidak signifikan (p = 0,19–0,67). Peningkatannya konsisten tetapi kecil.
+- Galat Sitting→Standing turun 9,5 % → 6,5 %, Standing→Sitting 2,7 % → 0,9 %; Walking→Downstairs naik 2,0 % → 4,9 %.
+- BiGRU membuat latensi batch-1 lebih tinggi meski FLOP lebih kecil (tetap jauh di bawah 1 jendela per 1,28 s).
+- Jendela 1 s (dataset P, W = 50): 96,20 ± 0,74 (iterasi terakhir) vs M0 94,19 (max-over-test); gravitasi diestimasi dengan filter zero-phase non-kausal (lihat notebook 04).
+
+Notebook: `03_seleksi_metode_usulan.ipynb` (Tahap A, CV, seleksi) dan `04_konfirmasi_test.ipynb` (Tahap B, ablasi, signifikansi, efisiensi). Tabel: `results/cv_candidates.csv`, `cv_refinement.csv`, `proposed_*.csv`; run per-JSON di `results/phase2/`.
+
+### Kode fase 2 dan cara menjalankan
+
+```
+src/
+  cv.py               5-fold CV per subjek (21 subjek train), agregasi, aturan 1-SE
+  models_proposed.py  M1, M2, M2lite, M3, M3res, M3e2e (ProposedNet) + ARCH registry
+  features_torch.py   40 fitur + fitur gravitasi di GPU (setara NumPy < 1e-5)
+  augment.py          scaling, time-warp, jitter (konsisten untuk total/body)
+  train_proposed.py   loop training fase 2 (resep M0; data cv / C / P)
+  run_phase2.py       runner bisa-dilanjutkan, paralel dengan claim file (suite stageA / refine / stageB)
+  gates_phase2.py     gate check fase 2 -> results/phase2/gates.json
+  benchmark_phase2.py latensi, throughput, FLOP -> results/phase2/timing_*.json
+  report_phase2.py    tabel / figur notebook 03-04
+```
+
+```powershell
+python -m src.gates_phase2
+python -m src.run_phase2 --suite stageA --workers 3     # 50 run CV (±3,5 jam di RTX 3060 Laptop)
+python -m src.run_phase2 --suite refine --workers 3     # 40 run penyempurnaan (±3,6 jam)
+python -m src.run_phase2 --suite stageB --workers 3     # 24 run test (±2,8 jam)
+python -m src.benchmark_phase2 --models M0 B_M1 B_M2 B_M3 B_final
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=tubes-har notebooks\03_seleksi_metode_usulan.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=tubes-har notebooks\04_konfirmasi_test.ipynb
+```
+
+Run yang sudah punya hasil di `results/phase2/` dilewati. Paralelisme hanya mengubah urutan eksekusi, bukan matematika training atau seed (pengukuran throughput: DECISIONS D34). Perbandingan dengan paper 2023–2026 ditempatkan di laporan.
 
 ---
-
 ## Menjalankan di Google Colab
 
-1. Buka notebook dari GitHub di Colab (*File → Open notebook → GitHub*, tempel URL repositori ini, lalu pilih `notebooks/01_replikasi_ignatov.ipynb` atau `02_ablasi_replikasi.ipynb`).
+1. Buka notebook dari GitHub di Colab (*File → Open notebook → GitHub*, tempel URL repositori ini, lalu pilih salah satu notebook di `notebooks/`).
 2. Sisipkan satu sel di paling atas agar folder `src/` dan `results/` tersedia, lalu jalankan *Runtime → Run all*:
 
    ```python

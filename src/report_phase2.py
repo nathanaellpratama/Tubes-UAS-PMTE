@@ -7,6 +7,7 @@ efficiency (parameters, FLOPs, latency, throughput).
 from __future__ import annotations
 
 import json
+import logging
 import math
 
 import numpy as np
@@ -20,6 +21,7 @@ from .models import count_params
 from .models_proposed import ARCH, N_FEATS, build
 from .train_proposed import RESULTS2
 
+logging.getLogger("torch.utils.flop_counter").setLevel(logging.ERROR)   # "triton not found" (no triton kernels used)
 RESULTS = ROOT / "results"
 FIG_DIR = RESULTS / "figures"
 
