@@ -198,9 +198,9 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Rantai ablasi Tahap B:** M1 → M2 → M3 → final (M3e2e), resep sama (100k, lr 5e-4), 5 seed; M0 = `C_correct_w128_s0..4` dipakai ulang (resep identik).
 ### D38. Analisis post-hoc penjelas (setelah test)
 - **Situasi:** setelah Tahap B, ditambahkan analisis untuk *menjelaskan* hasil: (a) final tanpa aliran gravitasi, (b) final tanpa BiGRU ([GAP, GMP] langsung setelah MaxPool), (c) final + 40 fitur statistik; analisis per subjek test; jendela 1 s dengan gravitasi kausal.
-- **Keputusan:** semuanya diberi label **"post-hoc explanatory"** (run ID `H_*`, `results/phase2/posthoc_runs.json`, `results/posthoc_*.csv`, notebook 04 bagian 11). Protokol dan resep identik dengan Tahap B (protokol C, 5 seed, 100k iterasi, iterasi terakhir; W = 50: dataset P, 3 seed). Model final, resepnya, dan semua angka Tahap B **tidak diubah**. Hasil post-hoc tidak dipakai untuk memilih model apa pun.
+- **Keputusan:** semuanya diberi label **"post-hoc explanatory"** (run ID `H_*`, `results/phase2/posthoc_runs.json`, `results/posthoc_*.csv`, notebook 04 bagian 12). Protokol dan resep identik dengan Tahap B (protokol C, 5 seed, 100k iterasi, iterasi terakhir; W = 50: dataset P, 3 seed). Model final, resepnya, dan semua angka Tahap B **tidak diubah**. Hasil post-hoc tidak dipakai untuk memilih model apa pun.
 - **Uji:** paired t-test per seed terhadap final dan terhadap M0, ditambah McNemar per seed. Per subjek: Wilcoxon signed-rank (exact) atas 9 subjek test, rata-rata 5 seed; unit replikasinya subjek, bukan jendela.
-- **Koreksi tafsiran:** dugaan di diskusi Tahap B bahwa galat Walking→Downstairs muncul karena fitur amplitudo hilang **tidak didukung** (ablasi c), dan galat itu hampir seluruhnya berasal dari subjek 10. Diskusi notebook 04 §10 diberi catatan post-hoc; teks aslinya tetap.
+- **Koreksi tafsiran:** dugaan di diskusi Tahap B bahwa galat Walking→Downstairs muncul karena fitur amplitudo hilang **tidak didukung** (ablasi c), dan galat itu hampir seluruhnya berasal dari subjek 10. Diskusi notebook 04 §11 diberi catatan post-hoc; teks aslinya tetap.
 
 ### D39. Gravitasi kausal untuk jendela 1 s (kontrol post-hoc)
 - **Masalah:** pada dataset P, gravitasi (D29) diestimasi dengan Butterworth orde 3, 0,3 Hz, **zero-phase** (`sosfiltfilt`) atas seluruh rekaman. Estimasi gravitasi untuk sebuah jendela dengan demikian ikut memakai sampel *sesudah* jendela itu.
@@ -214,3 +214,10 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Masalah:** latensi CPU model kecil (< 1 ms) berbeda hingga ±50 % antar sesi benchmark di laptop ini (status daya/boost CPU). Contoh: M0 0,34 ms di sesi Tahap B dan 0,53 ms setelah run post-hoc; dua pengukuran pertama varian post-hoc tepat setelah training juga tidak konsisten (2,0 vs 3,1 ms).
 - **Keputusan:** semua model (M0, M1, M2, M3, final, dan ketiga ablasi) diukur ulang **bersama dalam satu sesi**, dua putaran berturut-turut, dengan laptop terhubung ke listrik AC dan GPU idle. Yang dilaporkan adalah putaran kedua (`results/phase2/timing_*.json`, `results/proposed_efficiency.csv`).
 - **Dampak:** model GRU stabil di ±3,1–3,3 ms. Rasio CPU final/M0 menjadi ±6× (sebelumnya ±10×). Kesimpulan kualitatifnya tetap: parameter dan FLOP lebih kecil, latensi batch-1 lebih tinggi karena BiGRU, tetapi masih jauh di bawah anggaran real-time. Angka di README diperbarui.
+
+### D41. Angka utama jendela 1 s = gravitasi kausal
+- **Situasi:** run W = 50 yang direncanakan sebelum test (`B_final_P50_s*`) memakai pemisahan gravitasi zero-phase, sehingga ikut memakai sampel sesudah jendela. Kontrol kausal (`H_final_P50causal_s*`, D39) ditambahkan setelah test.
+- **Keputusan (dari pemilik proyek):** untuk jendela 1 s, angka utama di README dan notebook 04 (§9 dan diskusi §11) adalah hasil **kausal**, 95,91 ± 0,20 (iterasi terakhir) / 96,30 ± 0,16 (max-over-test). Hasil zero-phase (96,20 ± 0,74 / 96,26 ± 0,76) tetap ditampilkan sebagai catatan.
+- **Alasan:** pengaturan kausal adalah yang adil untuk klaim real-time. Arsitektur dan resep model final tidak berubah; yang berbeda hanya pra-pemrosesan dataset P.
+- **Transparansi:** pilihan ini dibuat setelah kedua hasil terlihat. Hasil kausal sedikit lebih rendah di iterasi terakhir (−0,29) dan setara di max-over-test (+0,04), jadi pilihan ini tidak menguntungkan model usulan.
+- **Penomoran:** notebook 04 kini memiliki bagian "Core implementation" (§2). Bagian lain bergeser satu nomor: hasil utama §3, jendela 1 s §9, diskusi §11, post-hoc §12.

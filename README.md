@@ -32,7 +32,7 @@ Re-implementasi PyTorch dari kode resmi penulis (TensorFlow 1). Evaluasi dilakuk
 | 10-fold CV per subjek (P, max-over-test) | 97,47 ± 1,17 | 97,05 ± 2,01 |
 | Tabel 5 (pra-pemrosesan × fitur statistik, P) | 6 varian | 5 dari 6 dalam 0,6 poin; korelasi peringkat ρ = 0,83 |
 | Throughput GPU (seluruh test set satu batch) | ≈149.600 segmen/s (Titan X) | ≈210.000 segmen/s (RTX 3060 Laptop) |
-| Latensi per jendela (batch 1) | – | ≈0,3 ms model saja; ≈0,75 ms end-to-end (CPU/GPU) |
+| Latensi per jendela (batch 1) | – | ≈0,3 ms model saja; ≈0,75 ms end-to-end (CPU/GPU) (sesi pengukuran Fase 1; untuk perbandingan antar-model pakai tabel Fase 2) |
 
 Temuan utama:
 - Replikasi berhasil (−0,19 poin dari paper di protokol paper). Kelemahan yang sama dengan paper: Sitting ↔ Standing.
@@ -153,10 +153,11 @@ Seleksi dilakukan **tanpa menyentuh test set**: 10 kandidat dievaluasi dengan 5-
 
 - Final vs M0: +0,36 poin, lebih baik di kelima seed (paired t-test p = 0,002), tetapi McNemar per seed tidak signifikan (p = 0,19–0,67). Peningkatannya konsisten tetapi kecil.
 - Galat Sitting→Standing turun 9,5 % → 6,5 %, Standing→Sitting 2,7 % → 0,9 %; Walking→Downstairs naik 2,0 % → 4,9 %.
-- BiGRU membuat latensi batch-1 lebih tinggi meski FLOP lebih kecil (tetap jauh di bawah 1 jendela per 1,28 s). Latensi CPU semua model diukur ulang bersama dalam satu sesi (DECISIONS D40).
-- Jendela 1 s (dataset P, W = 50): 96,20 ± 0,74 (iterasi terakhir) vs M0 94,19 (max-over-test); gravitasi diestimasi dengan filter zero-phase non-kausal (lihat notebook 04).
+- BiGRU membuat latensi batch-1 lebih tinggi meski FLOP lebih kecil (tetap jauh di bawah 1 jendela per 1,28 s).
+- **Catatan latensi:** angka latensi Fase 1 (≈0,33 ms untuk M0) dan tabel Fase 2 (M0 0,53 ms) berasal dari **sesi pengukuran berbeda**. Latensi CPU di bawah 1 ms di laptop ini bisa berubah hingga ±50 % antar sesi. **Acuan perbandingan antar-model adalah tabel Fase 2**, karena semua model di tabel itu diukur bersama dalam satu sesi (DECISIONS D40).
+- Jendela 1 s (dataset P, W = 50), gravitasi dipisah secara **kausal** (filter satu arah; angka utama, D41): **95,91 ± 0,20** (iterasi terakhir) / 96,30 ± 0,16 (max-over-test) vs M0 93,71 ± 0,20 / 94,19 ± 0,16 (paper 94,35). *Catatan:* run yang direncanakan sebelum test memakai filter zero-phase non-kausal (juga memakai sampel sesudah jendela): 96,20 ± 0,74 / 96,26 ± 0,76.
 
-**Analisis post-hoc penjelas** (setelah test, tidak mengubah model final; notebook 04 bagian 11, `results/posthoc_*.csv`, DECISIONS D38–D40):
+**Analisis post-hoc penjelas** (setelah test, tidak mengubah model final; notebook 04 bagian 12, `results/posthoc_*.csv`, DECISIONS D38–D40):
 
 | Post-hoc explanatory (protokol C, 5 seed) | Akurasi | Δ vs final (p) | Δ vs M0 (p) | Sit→Stand | Latensi CPU |
 |---|---|---|---|---|---|
@@ -166,9 +167,9 @@ Seleksi dilakukan **tanpa menyentuh test set**: 10 kandidat dievaluasi dengan 5-
 
 - Aliran gravitasi wajib (tanpa itu Lying rusak, F1 99,6 → 90,9); BiGRU yang memberi perbaikan Sitting/Standing; 40 fitur statistik tidak membantu lagi.
 - Per subjek test: final lebih baik di 6 dari 9 subjek (median +0,27 poin), Wilcoxon p = 0,195. Peningkatan konsisten antar-seed, tetapi belum terbukti antar-orang. Hampir semua galat Walking→Downstairs berasal dari subjek 10.
-- Jendela 1 s dengan gravitasi **kausal** (filter satu arah): 95,91 ± 0,20 (iterasi terakhir) / 96,30 ± 0,16 (max-over-test), tetap ±2 poin di atas M0 (94,19).
+- Kontrol kausal vs non-kausal (jendela 1 s): filter zero-phase hanya menjelaskan ±0,3 poin. Keterbatasan filter kausal (memakai masa lalu sebelum jendela, phase lag setelah transisi postur): D39.
 
-Notebook: `03_seleksi_metode_usulan.ipynb` (Tahap A, CV, seleksi) dan `04_konfirmasi_test.ipynb` (Tahap B, ablasi, signifikansi, efisiensi, analisis post-hoc). Tabel: `results/cv_candidates.csv`, `cv_refinement.csv`, `proposed_*.csv`; run per-JSON di `results/phase2/`.
+Notebook: `03_seleksi_metode_usulan.ipynb` (Tahap A, CV, seleksi) dan `04_konfirmasi_test.ipynb` (implementasi inti model final, Tahap B, ablasi, signifikansi, efisiensi, analisis post-hoc). Tabel: `results/cv_candidates.csv`, `cv_refinement.csv`, `proposed_*.csv`; run per-JSON di `results/phase2/`.
 
 ### Kode fase 2 dan cara menjalankan
 
