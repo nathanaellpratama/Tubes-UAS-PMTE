@@ -133,3 +133,66 @@ Keputusan yang tidak tercakup langsung oleh rencana kerja, atau yang perlu dicat
 - **Hipotesis:** `keep_prob` 0,05 menyisakan rata-rata $0{,}05H$ unit per langkah, yaitu 1,6 unit untuk $H=32$ dan 0,4 untuk $H=8$. Jaringan praktis tidak bisa belajar, sehingga paper kemungkinan tidak memakai dropout 95% untuk Gambar 4 dan tiny CNN.
 - **Keputusan:** tambah 4 run seed 0 dengan resep P yang sama, hanya `keep_prob` diubah: `P_tiny_keep050_s0`, `P_tiny_keep100_s0`, `P_hid32_keep050_s0`, `P_hid8_keep050_s0` (`--group diag`). Hasil default (D23) TETAP dilaporkan sebagai replikasi utama Gambar 4/tiny CNN, dan run diagnostik dilaporkan terpisah (nb02 §7.1).
 - **Alasan:** murah (±4 menit per run) dan menjelaskan satu-satunya ketidakcocokan besar di analisis CNN. Ini bukan tuning terhadap test: nilai 0,5 dan 1,0 ditetapkan sebelum run (nilai standar), tanpa pencarian.
+
+## Fase 2 — metode usulan (Tahap A: seleksi lewat CV per subjek, Tahap B: konfirmasi di test resmi)
+
+### D29. Data 9 kanal dan gravitasi
+- **Keputusan:** kandidat fase 2 memakai 9 kanal resmi `[total_acc xyz, body_acc xyz, body_gyro xyz]` (`data.load_C9`), gravitasi $g = \text{total\_acc} - \text{body\_acc}$. Input M0/M1/M2-lite = `[total_acc, body_gyro]` di-centering (sama dengan M0); input M2/M3/turunannya = `[body_acc, body_gyro]` di-centering + $g$ tanpa centering. 40 fitur selalu dari `total_acc` mentah (seperti M0).
+- **Jendela 1 s (data P, W=50):** rekaman mentah P tidak punya pemisahan body/gravitasi, jadi gravitasi diestimasi per rekaman dengan Butterworth low-pass orde 3, 0,3 Hz (frekuensi potong dataset UCI HAR), zero-phase (`sosfiltfilt`) pada seluruh rekaman sebelum segmentasi; body = acc − gravitasi (`data.load_P9`). Sinyal tidak dibulatkan 4 digit (pembulatan P hanya meniru ekspor CSV penulis). Jumlah jendela identik dengan `load_P(50)` (20372/8264).
+- **Alasan:** orde filter tidak disebut di dokumentasi dataset; orde 3 dipakai pula untuk filter 20 Hz di dataset. Filter zero-phase bersifat offline; untuk aplikasi real-time filter kausal diperlukan (dicatat sebagai keterbatasan).
+
+### D30. Detail arsitektur yang tidak ditentukan rencana kerja
+- **Inisialisasi:** Conv1d/Linear di semua kandidat = M0 (truncated normal σ 0,01, bias 0,01), termasuk SE; GRU memakai inisialisasi default PyTorch. Alasan: perbandingan dengan M0 tidak tercampur efek inisialisasi.
+- **Padding:** semua konvolusi memakai TF SAME (seperti M0), max-pool SAME dengan −∞ (D25).
+- **[GAP, GMP]:** rata-rata dan maksimum sepanjang waktu dari peta fitur SETELAH MaxPool(4) (196 → 392 nilai).
+- **SE:** rasio reduksi 8 (192 → 24 → 192), squeeze = rata-rata waktu, gating sigmoid.
+- **A3d (M3 + residual):** blok MS-SE(6 → 192) → MaxPool(2) → $h + \text{MS-SE}(192\to192)(h)$ → MaxPool(2) → [GAP, GMP]; total pooling tetap 4. Blok kedua memakai kernel 4/16/32 yang sama.
+- **A5 (end-to-end):** hanya 40 fitur + sudut yang dibuang; aliran gravitasi konvolusi (dipelajari, bukan fitur buatan tangan) tetap ada. BiGRU(192 → 2×64) setelah MaxPool(4), lalu [GAP, GMP] atas keluaran GRU (256) + gravitasi (32).
+- **M2-lite (A2b):** input M1 (total_acc + gyro di-centering) + 46 fitur (40 + 3 sudut + 3 mean gravitasi), semuanya di-z-score dengan statistik train.
+- **Sudut kemiringan:** $\theta_k=\arccos(\bar g_k/\lVert\bar g\rVert)$ dalam radian, lalu di-z-score bersama fitur lain.
+
+### D31. Detail augmentasi (A4, A4n)
+- **Urutan:** scaling → time-warp (hanya A4) → jitter, per jendela, di GPU (`src/augment.py`), dengan generator acak terpisah (seed 10000 + seed run) agar urutan indeks batch sama dengan run tanpa augmentasi.
+- **Jitter:** σ kanal = std kanal dihitung atas seluruh jendela train (bersih) fold tersebut; noise yang SAMA ditambahkan ke `body_acc_k` dan `total_acc_k` (gravitasi tidak berubah), giroskop punya noise sendiri. Alasan: noise adalah gangguan dinamis; menambahkan noise independen ke total dan body akan mengotori gravitasi.
+- **Scaling:** $s\sim\mathcal N(1,0{,}1^2)$ per sumbu, faktor sama untuk total_acc dan body_acc sumbu itu (jadi gravitasi ikut terskala, sesuai rencana kerja); giroskop faktor sendiri.
+- **Time-warp:** $f\sim U(0{,}9;1{,}1)$, jendela di-resample linier ke panjang $\text{round}(128f)$; jika lebih panjang di-crop acak, jika lebih pendek di-pad dengan nilai terakhir.
+- **Fitur:** 40 fitur dan sudut dihitung ulang dari sinyal teraugmentasi (`features_torch`), standardisasi memakai statistik train TANPA augmentasi. Label smoothing 0,1 pada CE yang dijumlah.
+
+### D32. Fitur di GPU
+- **Keputusan:** `features_torch` menghitung dalam float64. Tepi bin histogram (`linspace`) dihitung di CPU: di GPU satu tepi yang hampir nol (pembatalan, ±1e-10) bisa berbeda di bit terakhir sehingga sampel yang tepat di tepi pindah bin (selisih 0,14 pada 1 jendela P W=50 sebelum perbaikan). Setelah perbaikan selisih maksimum ≈ 1e-15 di seluruh data C (train+test) dan P W=50 (gate < 1e-5).
+
+### D33. Evaluasi CV
+- **Keputusan:** fold yang ditahan dievaluasi tiap 1000 iterasi hanya untuk kurva (tidak dipakai memilih apa pun); metrik CV = iterasi terakhir. Fold tidak sama besar (1788/1409/1409/1356/1390 jendela) karena jumlah jendela per subjek berbeda; mean ± std dihitung atas 5 akurasi fold (bobot sama), akurasi gabungan juga dilaporkan.
+- **Smoke test:** ms/iter dari 2000 iterasi termasuk evaluasi dan autotuning cuDNN, jadi hanya estimasi kasar (A3 4,0 vs A3h 8,5 ms/iter padahal arsitekturnya sama).
+
+### D34. Training paralel (beberapa proses di satu GPU)
+- **Pengukuran** (`python -m src.run_phase2 --suite throughput`, 3000 iterasi per proses, ms/iter diukur setelah 200 iterasi pemanasan; `results/phase2/throughput.json`, `throughput_extra.json`). Run per jam (50k iterasi) dengan 1/2/3 proses serentak:
+
+  | Kandidat | 1 proses | 2 proses | 3 proses |
+  |---|---|---|---|
+  | A1 (kecil, conv tunggal) | 19,9 | 25,5 | **26,5** |
+  | A4 (augmentasi, terikat CPU) | 6,9 | 12,1 | **12,4** |
+  | A3d (besar, 2 blok MS-SE) | **6,6** | 4,8 | 4,7 |
+  | A0 (M0, FC 6,5 M) | **13,7** | 11,8 | – |
+  | A3 (MS-SE) | **19,2** | 16,5 | – |
+  | A5 (BiGRU) | **14,7** | 13,0 | – |
+
+  Suhu maksimum 86 °C (lihat catatan suhu di bawah), memori GPU cukup (< 3,1 GB di semua pengukuran kecuali satu sampel 5,9 GB saat A4 k=2, kemungkinan alokasi sementara cuDNN).
+- **Keputusan:** 3 worker. Run "berbagi" (M1, M2, M2-lite, dan semua run berargumentasi) berjalan paralel; run "eksklusif" (M0, M3 termasuk A3h, M3+residual, end-to-end) berjalan sendirian: worker yang mengambilnya memasang kunci `_exclusive.lock` dan menunggu run lain selesai (`results/phase2/parallel_policy.json`). M2 dan M2-lite tidak diukur terpisah dan diperlakukan seperti A1 (tipe arsitektur sama).
+- **Catatan suhu selama Tahap A:** sejak 10 menit pertama `sw_thermal_slowdown` terbaca **Active** di ±86 °C, termasuk saat run eksklusif berjalan sendirian; clock SM 1860–1950 MHz (vs ±1990–2030 MHz tanpa throttling, turun ≤ 7%). Filter throttling di pengukuran throughput awalnya salah (string "Not Active" ikut terhitung), jadi pengukuran tidak membuktikan tidak ada throttling. Karena penurunan clock kecil dan juga terjadi pada 1 proses (suhu target laptop), 3 worker dipertahankan; suhu tercatat tiap 10 menit di `logs/phase2_gpu.log`.
+- **Yang tidak berubah:** matematika training, seed, urutan batch, dan resep tiap run sama persis dengan run berurutan; hanya penjadwalan yang berbeda. Urutan tetap fold demi fold (worker mengambil run menurut urutan daftar). Runner bisa dilanjutkan: run yang sudah punya JSON hasil dilewati, klaim basi dihapus saat start.
+### D35. Aturan pemecah seri pada aturan 1-SE
+- **Masalah:** implementasi pertama memilih kandidat setara dengan urutan leksikografis (parameter dulu, lalu latensi). Hasilnya A5 (BiGRU, 432 rb parameter) terpilih, padahal latensi CPU-nya ±9× A1 dan arsitekturnya paling rumit. Ini tidak sesuai maksud rencana kerja ("paling sederhana/ringan, parameter dan latensi lebih kecil").
+- **Keputusan:** "paling ringan" = **FLOP per jendela paling sedikit** (dibulatkan ke 0,1 MFLOP, sehingga beda beberapa fitur input tidak dihitung), lalu **parameter paling sedikit**. FLOP dipakai sebagai pengganti latensi karena deterministik; latensi CPU terukur sangat berderau (diukur saat GPU sedang training) dan hanya dilaporkan sebagai informasi.
+- **Catatan kejujuran:** aturan ini ditetapkan **setelah** melihat tabel CV tahap A (masih tanpa test). Dengan aturan lama pilihan tahap A = A5, dengan aturan baru = A1. Keduanya dilaporkan di notebook 03.
+- **Hasil tahap A:** terbaik A5 95,80 ± 2,78 (SE 1,24), ambang 94,55; setara: A5, A4, A2b, A1, A4n, A3d, A0; pilihan = **A1** (5,71 MFLOP, 468.554 parameter; A2b 5,73 MFLOP seri, kalah di parameter).
+
+### D36. Putaran penyempurnaan
+- **Kandidat:** dua teratas menurut rata-rata CV tahap A: A5 (95,80) dan A4 (95,54).
+- **8 konfigurasi** (anggaran maksimum): A5 dan A4 masing-masing 30k iterasi, 100k iterasi, lr 1e-3; A4 lr 2,5e-4; kombinasi A5 + augmentasi A4 (+ label smoothing 0,1). Alasan: kurva CV fold yang ditahan datar sejak ±10k iterasi, jadi panjang training diuji ke dua arah; augmentasi adalah komponen yang paling membantu di tahap A (A4 vs A3: +1,36 poin), sehingga ditambahkan ke A5. lr 2,5e-4 hanya untuk A4 karena run teraugmentasi paling berderau (batas 8 konfigurasi).
+- **Seleksi final:** aturan 1-SE yang sama (D35) atas **semua** konfigurasi yang dievaluasi lewat CV (10 kandidat tahap A + 8 konfigurasi penyempurnaan), sehingga kandidat sederhana dari tahap A tetap bisa menang bila penyempurnaan tidak memberi peningkatan yang melampaui 1 SE.
+### D37. Pemecah seri terakhir dan model final
+- **Situasi:** setelah penyempurnaan, aturan 1-SE atas 18 konfigurasi menyisakan tiga konfigurasi setara yang arsitekturnya sama (A5 dengan 30k, 50k, 100k iterasi). FLOP dan parameter seri, jadi aturan D35 tidak bisa memutuskan.
+- **Keputusan:** jika biaya model identik, pilih rata-rata CV tertinggi → **A5_it100k** (96,61 ± 1,88). Panjang training tidak mengubah ukuran/latensi model yang dipakai; 100k juga resep M0, sehingga M0 fase 1 bisa dipakai ulang tanpa run tambahan. Aturan ini juga ditetapkan setelah melihat tabel CV (tanpa test) dan sudah tercantum di `FINAL_MODEL.md` sebelum Tahap B.
+- **Catatan:** selisih berpasangan per fold A5_it100k − A0 = +1,60 poin rata-rata, tetapi berkisar −2,34 s.d. +7,17 (1 seed per fold). Bukti CV bahwa model final lebih baik dari M0 lemah; ini dicatat sebelum test dilihat.
+- **Rantai ablasi Tahap B:** M1 → M2 → M3 → final (M3e2e), resep sama (100k, lr 5e-4), 5 seed; M0 = `C_correct_w128_s0..4` dipakai ulang (resep identik).

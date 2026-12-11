@@ -1,0 +1,303 @@
+{
+ "final": {
+  "name": "A5_it100k",
+  "description": "end-to-end M3 + BiGRU (no hand-crafted features), 100k iterations",
+  "config": {
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0,
+   "arch": "M3e2e",
+   "n_iter": 100000
+  },
+  "params": 432318,
+  "mflops": 12.417024,
+  "cv": {
+   "best": "A5_it100k",
+   "best_mean": 96.6057358869378,
+   "se": 0.8429770290853243,
+   "threshold": 95.76275885785248,
+   "equivalent": [
+    "A5_it100k",
+    "A5_it30k",
+    "A5"
+   ],
+   "choice": "A5_it100k",
+   "pool": "all CV-evaluated configurations: 10 stage-A candidates + refinement"
+  }
+ },
+ "chain": [
+  "M1",
+  "M2",
+  "M3",
+  "M3e2e"
+ ],
+ "models": [
+  {
+   "name": "final",
+   "kw": {
+    "arch": "M3e2e",
+    "n_iter": 100000,
+    "lr": 0.0005,
+    "head_dropout": 0.95,
+    "augment": "",
+    "label_smoothing": 0.0
+   },
+   "role": "final model"
+  },
+  {
+   "name": "M1",
+   "kw": {
+    "arch": "M1",
+    "n_iter": 100000,
+    "lr": 0.0005
+   },
+   "role": "ablation chain"
+  },
+  {
+   "name": "M2",
+   "kw": {
+    "arch": "M2",
+    "n_iter": 100000,
+    "lr": 0.0005
+   },
+   "role": "ablation chain"
+  },
+  {
+   "name": "M3",
+   "kw": {
+    "arch": "M3",
+    "n_iter": 100000,
+    "lr": 0.0005
+   },
+   "role": "ablation chain"
+  }
+ ],
+ "m0_reused_from_phase1": true,
+ "m0_rerun_with_final_recipe": false,
+ "runs": [
+  {
+   "run_id": "B_final_s0",
+   "data": "C",
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_M1_s0",
+   "data": "C",
+   "seed": 0,
+   "arch": "M1",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M2_s0",
+   "data": "C",
+   "seed": 0,
+   "arch": "M2",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M3_s0",
+   "data": "C",
+   "seed": 0,
+   "arch": "M3",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_final_s1",
+   "data": "C",
+   "seed": 1,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_M1_s1",
+   "data": "C",
+   "seed": 1,
+   "arch": "M1",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M2_s1",
+   "data": "C",
+   "seed": 1,
+   "arch": "M2",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M3_s1",
+   "data": "C",
+   "seed": 1,
+   "arch": "M3",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_final_s2",
+   "data": "C",
+   "seed": 2,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_M1_s2",
+   "data": "C",
+   "seed": 2,
+   "arch": "M1",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M2_s2",
+   "data": "C",
+   "seed": 2,
+   "arch": "M2",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M3_s2",
+   "data": "C",
+   "seed": 2,
+   "arch": "M3",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_final_s3",
+   "data": "C",
+   "seed": 3,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_M1_s3",
+   "data": "C",
+   "seed": 3,
+   "arch": "M1",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M2_s3",
+   "data": "C",
+   "seed": 3,
+   "arch": "M2",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M3_s3",
+   "data": "C",
+   "seed": 3,
+   "arch": "M3",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_final_s4",
+   "data": "C",
+   "seed": 4,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_M1_s4",
+   "data": "C",
+   "seed": 4,
+   "arch": "M1",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M2_s4",
+   "data": "C",
+   "seed": 4,
+   "arch": "M2",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_M3_s4",
+   "data": "C",
+   "seed": 4,
+   "arch": "M3",
+   "n_iter": 100000,
+   "lr": 0.0005
+  },
+  {
+   "run_id": "B_final_tf32off_s0",
+   "data": "C",
+   "seed": 0,
+   "tf32": false,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_final_P50_s0",
+   "data": "P",
+   "window": 50,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_final_P50_s1",
+   "data": "P",
+   "window": 50,
+   "seed": 1,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "B_final_P50_s2",
+   "data": "P",
+   "window": 50,
+   "seed": 2,
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  }
+ ]
+}

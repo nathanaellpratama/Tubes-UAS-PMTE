@@ -1,0 +1,13 @@
+{
+ "best": "A5_it100k",
+ "best_mean": 96.6057358869378,
+ "se": 0.8429770290853243,
+ "threshold": 95.76275885785248,
+ "equivalent": [
+  "A5_it100k",
+  "A5_it30k",
+  "A5"
+ ],
+ "choice": "A5_it100k",
+ "pool": "all CV-evaluated configurations: 10 stage-A candidates + refinement"
+}

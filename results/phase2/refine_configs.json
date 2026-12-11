@@ -1,0 +1,447 @@
+{
+ "rationale": "Top-2 candidates by CV mean in stage A: A5 (95.80) and A4 (95.54). Budget 8 configurations. Both get 30k and 100k iterations and lr 1e-3 (the held-out CV curves are flat from ~10k iterations, so length is checked in both directions); A4 also lr 2.5e-4 (augmented runs are noisier); the promising component from another candidate is augmentation (A4 vs A3: +1.36 points CV), so A5 + augmentation is tested. Selection: 1-SE rule over ALL CV-evaluated configurations (stage A + refinement).",
+ "candidates": {
+  "A5_it30k": {
+   "arch": "M3e2e",
+   "n_iter": 30000
+  },
+  "A5_it100k": {
+   "arch": "M3e2e",
+   "n_iter": 100000
+  },
+  "A5_lr1e-3": {
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  "A5_aug": {
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "augment": "full",
+   "label_smoothing": 0.1
+  },
+  "A4_it30k": {
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 30000
+  },
+  "A4_it100k": {
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 100000
+  },
+  "A4_lr1e-3": {
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  "A4_lr2.5e-4": {
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.00025
+  }
+ },
+ "descriptions": {
+  "A5_it30k": "A5, 30k iterations",
+  "A5_it100k": "A5, 100k iterations",
+  "A5_lr1e-3": "A5, lr 1e-3",
+  "A5_aug": "A5 + augmentation of A4 (scale, time-warp, jitter) + label smoothing 0.1",
+  "A4_it30k": "A4, 30k iterations",
+  "A4_it100k": "A4, 100k iterations",
+  "A4_lr1e-3": "A4, lr 1e-3",
+  "A4_lr2.5e-4": "A4, lr 2.5e-4"
+ },
+ "runs": [
+  {
+   "run_id": "R_A5_it30k_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A5_it100k_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A5_lr1e-3_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A5_aug_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "augment": "full",
+   "label_smoothing": 0.1
+  },
+  {
+   "run_id": "R_A4_it30k_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A4_it100k_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A4_lr1e-3_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A4_lr2.5e-4_f0",
+   "data": "cv",
+   "fold": 0,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.00025
+  },
+  {
+   "run_id": "R_A5_it30k_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A5_it100k_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A5_lr1e-3_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A5_aug_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "augment": "full",
+   "label_smoothing": 0.1
+  },
+  {
+   "run_id": "R_A4_it30k_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A4_it100k_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A4_lr1e-3_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A4_lr2.5e-4_f1",
+   "data": "cv",
+   "fold": 1,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.00025
+  },
+  {
+   "run_id": "R_A5_it30k_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A5_it100k_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A5_lr1e-3_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A5_aug_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "augment": "full",
+   "label_smoothing": 0.1
+  },
+  {
+   "run_id": "R_A4_it30k_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A4_it100k_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A4_lr1e-3_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A4_lr2.5e-4_f2",
+   "data": "cv",
+   "fold": 2,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.00025
+  },
+  {
+   "run_id": "R_A5_it30k_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A5_it100k_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A5_lr1e-3_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A5_aug_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "augment": "full",
+   "label_smoothing": 0.1
+  },
+  {
+   "run_id": "R_A4_it30k_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A4_it100k_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A4_lr1e-3_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A4_lr2.5e-4_f3",
+   "data": "cv",
+   "fold": 3,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.00025
+  },
+  {
+   "run_id": "R_A5_it30k_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A5_it100k_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A5_lr1e-3_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A5_aug_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3e2e",
+   "n_iter": 50000,
+   "augment": "full",
+   "label_smoothing": 0.1
+  },
+  {
+   "run_id": "R_A4_it30k_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 30000
+  },
+  {
+   "run_id": "R_A4_it100k_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 100000
+  },
+  {
+   "run_id": "R_A4_lr1e-3_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.001
+  },
+  {
+   "run_id": "R_A4_lr2.5e-4_f4",
+   "data": "cv",
+   "fold": 4,
+   "seed": 0,
+   "arch": "M3",
+   "augment": "full",
+   "label_smoothing": 0.1,
+   "n_iter": 50000,
+   "lr": 0.00025
+  }
+ ]
+}

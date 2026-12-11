@@ -154,6 +154,87 @@ def load_C(use_cache: bool = True):
     return d
 
 
+# --------------------------------------------------------------------------- 9-channel data (phase 2)
+CH9 = ["total_acc_x", "total_acc_y", "total_acc_z", "body_acc_x", "body_acc_y", "body_acc_z",
+       "body_gyro_x", "body_gyro_y", "body_gyro_z"]
+
+
+def load_C9(use_cache: bool = True):
+    """Official UCI HAR with 9 channels [total_acc xyz, body_acc xyz, body_gyro xyz] (gravity =
+    total_acc - body_acc). Returns dict(train_full, train, val, test) with X (N,128,9) float32,
+    feats (N,40) (from total_acc, like load_C), y, subject. train/val = protocol C split."""
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache = CACHE_DIR / "C9.npz"
+    if use_cache and cache.exists():
+        z = np.load(cache)
+        full = {s: (z[f"{s}_X"], z[f"{s}_y"], z[f"{s}_s"]) for s in ("train", "test")}
+    else:
+        full = {}
+        for s in ("train", "test"):
+            base = UCI_DIR / s / "Inertial Signals"
+            X = np.stack([np.loadtxt(base / f"{n}_{s}.txt", dtype=np.float64) for n in CH9], axis=2)
+            y = np.loadtxt(UCI_DIR / s / f"y_{s}.txt", dtype=np.int64) - 1
+            subj = np.loadtxt(UCI_DIR / s / f"subject_{s}.txt", dtype=np.int64)
+            full[s] = (X, y, subj)
+        np.savez_compressed(cache, **{f"{s}_{k}": full[s][i] for s in full
+                                     for i, k in enumerate(("X", "y", "s"))})
+    d = {}
+    for s, (X, y, subj) in full.items():
+        d[s if s == "test" else "train_full"] = {
+            "X": X.astype(np.float32), "feats": stat_features(X[:, :, :3]), "y": y, "subject": subj}
+    tf = d["train_full"]
+    is_val = np.isin(tf["subject"], VAL_SUBJECTS_C)
+    d["train"] = {k: v[~is_val] for k, v in tf.items()}
+    d["val"] = {k: v[is_val] for k, v in tf.items()}
+    return d
+
+
+GRAVITY_CUTOFF_HZ = 0.3     # UCI HAR: body/gravity separation with a 0.3 Hz Butterworth low-pass
+FS = 50
+
+
+def load_P9(w: int = 50, use_cache: bool = True):
+    """Dataset P (author's raw recordings, `run_UCI.m` segmentation) with 9 channels
+    [acc xyz, body_acc xyz, gyro xyz]. The raw recordings have no body/gravity split, so gravity is
+    estimated per recording with a 3rd-order Butterworth low-pass at 0.3 Hz (zero-phase, applied to the
+    whole recording before segmentation, as in the UCI HAR pre-processing) and body = acc - gravity.
+    Signals are NOT rounded (the 4-digit rounding of P only mimics the author's CSV export)."""
+    from scipy.signal import butter, sosfiltfilt
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache = CACHE_DIR / f"P9_w{w}.npz"
+    if use_cache and cache.exists():
+        z = np.load(cache)
+        return {s: {"X": z[f"{s}_X"], "feats": z[f"{s}_F"], "y": z[f"{s}_y"], "subject": z[f"{s}_s"]}
+                for s in ("train", "test")}
+    sos = butter(3, GRAVITY_CUTOFF_HZ, btype="low", fs=FS, output="sos")
+    labels = pd.read_csv(RAW_DIR / "labels.txt", sep=r"\s+", header=None,
+                         names=["exp", "user", "act", "start", "end"])
+    pairs = labels[["exp", "user"]].drop_duplicates().sort_values(["exp", "user"]).to_numpy()
+    out = {s: {"X": [], "y": [], "subject": []} for s in ("train", "test")}
+    for exp, user in pairs:
+        acc = _read_raw("acc", exp, user)
+        gyr = _read_raw("gyro", exp, user)
+        grav = sosfiltfilt(sos, acc, axis=0)
+        sig = np.concatenate([acc, acc - grav, gyr], axis=1)          # (T, 9)
+        split = "test" if user in TEST_USERS_P else "train"
+        for _, r in labels[labels.exp == exp].iterrows():
+            if r.act >= 7:
+                continue
+            for s in segment_starts(int(r.start), int(r.end), w):
+                out[split]["X"].append(sig[s:s + w])
+                out[split]["y"].append(int(r.act) - 1)
+                out[split]["subject"].append(int(user))
+    res = {}
+    for s in out:
+        X = np.stack(out[s]["X"])
+        res[s] = {"X": X.astype(np.float32), "feats": stat_features(X[:, :, :3]),
+                  "y": np.array(out[s]["y"], dtype=np.int64),
+                  "subject": np.array(out[s]["subject"], dtype=np.int64)}
+    np.savez_compressed(cache, **{f"{s}_{k}": res[s][v] for s in res
+                                 for k, v in (("X", "X"), ("F", "feats"), ("y", "y"), ("s", "subject"))})
+    return res
+
+
 def class_counts(y: np.ndarray) -> dict:
     u, c = np.unique(y, return_counts=True)
     return {int(k) + 1: int(v) for k, v in zip(u, c)}

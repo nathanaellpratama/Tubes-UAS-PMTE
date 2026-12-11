@@ -1,0 +1,217 @@
+{
+ "iters_per_process": 3000,
+ "measured_after_warmup_iters": 200,
+ "runs": [
+  {
+   "cand": "A1",
+   "k": 1,
+   "ok": true,
+   "ms_per_iter_each": [
+    3.6192468214285816
+   ],
+   "runs_per_hour_50k": 19.89,
+   "max_torch_mem_mb_each": [
+    154.75537109375
+   ],
+   "gpu_mem_used_max_mb": 303,
+   "temp_max": 67,
+   "sm_clock_min": 1162,
+   "sm_clock_median": 2032,
+   "throttle_samples": [
+    "56.75, 1162 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "67.06, 2032 MHz, 62 %, 303 MiB, Not Active, Not Active"
+   ]
+  },
+  {
+   "cand": "A1",
+   "k": 2,
+   "ok": true,
+   "ms_per_iter_each": [
+    5.6570443928572045,
+    5.655057178571416
+   ],
+   "runs_per_hour_50k": 25.46,
+   "max_torch_mem_mb_each": [
+    154.75537109375,
+    154.75537109375
+   ],
+   "gpu_mem_used_max_mb": 606,
+   "temp_max": 77,
+   "sm_clock_min": 1605,
+   "sm_clock_median": 1980,
+   "throttle_samples": [
+    "54.84, 1605 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "71.41, 2010 MHz, 100 %, 606 MiB, Not Active, Not Active",
+    "77.06, 1980 MHz, 100 %, 606 MiB, Not Active, Not Active"
+   ]
+  },
+  {
+   "cand": "A1",
+   "k": 3,
+   "ok": true,
+   "ms_per_iter_each": [
+    8.134146107142897,
+    8.145696000000028,
+    8.144621928571496
+   ],
+   "runs_per_hour_50k": 26.53,
+   "max_torch_mem_mb_each": [
+    154.75537109375,
+    154.75537109375,
+    154.75537109375
+   ],
+   "gpu_mem_used_max_mb": 909,
+   "temp_max": 81,
+   "sm_clock_min": 1605,
+   "sm_clock_median": 1995,
+   "throttle_samples": [
+    "54.41, 1605 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "70.59, 1995 MHz, 100 %, 909 MiB, Not Active, Not Active",
+    "78.06, 2002 MHz, 100 %, 909 MiB, Not Active, Active"
+   ]
+  },
+  {
+   "cand": "A3d",
+   "k": 1,
+   "ok": true,
+   "ms_per_iter_each": [
+    10.98260903571429
+   ],
+   "runs_per_hour_50k": 6.56,
+   "max_torch_mem_mb_each": [
+    3738.11865234375
+   ],
+   "gpu_mem_used_max_mb": 523,
+   "temp_max": 81,
+   "sm_clock_min": 1170,
+   "sm_clock_median": 1972,
+   "throttle_samples": [
+    "53.06, 1170 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "70.31, 2002 MHz, 98 %, 523 MiB, Not Active, Not Active",
+    "77.06, 1972 MHz, 98 %, 523 MiB, Not Active, Not Active"
+   ]
+  },
+  {
+   "cand": "A3d",
+   "k": 2,
+   "ok": true,
+   "ms_per_iter_each": [
+    29.988050999999942,
+    30.14594432142855
+   ],
+   "runs_per_hour_50k": 4.79,
+   "max_torch_mem_mb_each": [
+    3738.11865234375,
+    3738.11865234375
+   ],
+   "gpu_mem_used_max_mb": 1046,
+   "temp_max": 86,
+   "sm_clock_min": 1162,
+   "sm_clock_median": 1995,
+   "throttle_samples": [
+    "54.66, 1162 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "70.56, 2032 MHz, 100 %, 1046 MiB, Not Active, Not Active",
+    "77.47, 2010 MHz, 100 %, 1046 MiB, Not Active, Not Active"
+   ]
+  },
+  {
+   "cand": "A3d",
+   "k": 3,
+   "ok": true,
+   "ms_per_iter_each": [
+    46.46512360714285,
+    45.45634289285715,
+    46.160516499999986
+   ],
+   "runs_per_hour_50k": 4.69,
+   "max_torch_mem_mb_each": [
+    3738.11865234375,
+    3738.11865234375,
+    3738.11865234375
+   ],
+   "gpu_mem_used_max_mb": 3047,
+   "temp_max": 86,
+   "sm_clock_min": 1605,
+   "sm_clock_median": 1980,
+   "throttle_samples": [
+    "58.97, 1605 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "68.72, 2032 MHz, 85 %, 3047 MiB, Not Active, Not Active",
+    "77.28, 2010 MHz, 100 %, 1525 MiB, Not Active, Not Active"
+   ]
+  },
+  {
+   "cand": "A4",
+   "k": 1,
+   "ok": true,
+   "ms_per_iter_each": [
+    10.409510178571475
+   ],
+   "runs_per_hour_50k": 6.92,
+   "max_torch_mem_mb_each": [
+    3661.84814453125
+   ],
+   "gpu_mem_used_max_mb": 329,
+   "temp_max": 69,
+   "sm_clock_min": 1560,
+   "sm_clock_median": 1695,
+   "throttle_samples": [
+    "57.47, 1605 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "69.16, 2032 MHz, 69 %, 329 MiB, Not Active, Not Active",
+    "65.00, 1695 MHz, 11 %, 329 MiB, Not Active, Not Active"
+   ]
+  },
+  {
+   "cand": "A4",
+   "k": 2,
+   "ok": true,
+   "ms_per_iter_each": [
+    11.900500571428552,
+    11.94775749999995
+   ],
+   "runs_per_hour_50k": 12.08,
+   "max_torch_mem_mb_each": [
+    3661.84814453125,
+    3661.84814453125
+   ],
+   "gpu_mem_used_max_mb": 5862,
+   "temp_max": 80,
+   "sm_clock_min": 1170,
+   "sm_clock_median": 2010,
+   "throttle_samples": [
+    "52.22, 1170 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "57.06, 2070 MHz, 73 %, 5862 MiB, Not Active, Not Active",
+    "71.62, 2032 MHz, 98 %, 658 MiB, Not Active, Not Active"
+   ]
+  },
+  {
+   "cand": "A4",
+   "k": 3,
+   "ok": true,
+   "ms_per_iter_each": [
+    17.635798071428567,
+    17.18656496428569,
+    17.35433625000001
+   ],
+   "runs_per_hour_50k": 12.42,
+   "max_torch_mem_mb_each": [
+    3661.84814453125,
+    3661.84814453125,
+    3661.84814453125
+   ],
+   "gpu_mem_used_max_mb": 1991,
+   "temp_max": 79,
+   "sm_clock_min": 1162,
+   "sm_clock_median": 2017,
+   "throttle_samples": [
+    "54.91, 1162 MHz, 0 %, 0 MiB, Not Active, Not Active",
+    "66.44, 2047 MHz, 91 %, 1991 MiB, Not Active, Not Active",
+    "73.16, 2017 MHz, 100 %, 987 MiB, Not Active, Not Active"
+   ]
+  }
+ ],
+ "best_k": {
+  "A1": 3,
+  "A3d": 1,
+  "A4": 3
+ }
+}

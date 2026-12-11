@@ -1,0 +1,119 @@
+{
+ "iters_per_process": 3000,
+ "measured_after_warmup_iters": 200,
+ "runs": [
+  {
+   "cand": "A0",
+   "k": 1,
+   "ok": true,
+   "ms_per_iter_each": [
+    5.243085678571496
+   ],
+   "runs_per_hour_50k": 13.73,
+   "max_torch_mem_mb_each": [
+    242.0869140625
+   ],
+   "gpu_mem_used_max_mb": 423,
+   "temp_max": 75,
+   "sm_clock_min": 1170,
+   "sm_clock_median": 2010,
+   "throttle_samples": []
+  },
+  {
+   "cand": "A0",
+   "k": 2,
+   "ok": true,
+   "ms_per_iter_each": [
+    12.170470178571447,
+    12.17115710714292
+   ],
+   "runs_per_hour_50k": 11.83,
+   "max_torch_mem_mb_each": [
+    242.0869140625,
+    242.0869140625
+   ],
+   "gpu_mem_used_max_mb": 846,
+   "temp_max": 83,
+   "sm_clock_min": 1605,
+   "sm_clock_median": 1995,
+   "throttle_samples": []
+  },
+  {
+   "cand": "A3",
+   "k": 1,
+   "ok": true,
+   "ms_per_iter_each": [
+    3.7592982500000613
+   ],
+   "runs_per_hour_50k": 19.15,
+   "max_torch_mem_mb_each": [
+    3661.78076171875
+   ],
+   "gpu_mem_used_max_mb": 327,
+   "temp_max": 68,
+   "sm_clock_min": 1162,
+   "sm_clock_median": 1957,
+   "throttle_samples": []
+  },
+  {
+   "cand": "A3",
+   "k": 2,
+   "ok": true,
+   "ms_per_iter_each": [
+    8.864060535714284,
+    8.636761714285676
+   ],
+   "runs_per_hour_50k": 16.46,
+   "max_torch_mem_mb_each": [
+    3661.78076171875,
+    3661.78076171875
+   ],
+   "gpu_mem_used_max_mb": 654,
+   "temp_max": 80,
+   "sm_clock_min": 1162,
+   "sm_clock_median": 2010,
+   "throttle_samples": []
+  },
+  {
+   "cand": "A5",
+   "k": 1,
+   "ok": true,
+   "ms_per_iter_each": [
+    4.899294678571421
+   ],
+   "runs_per_hour_50k": 14.7,
+   "max_torch_mem_mb_each": [
+    3678.98779296875
+   ],
+   "gpu_mem_used_max_mb": 423,
+   "temp_max": 75,
+   "sm_clock_min": 1162,
+   "sm_clock_median": 1935,
+   "throttle_samples": []
+  },
+  {
+   "cand": "A5",
+   "k": 2,
+   "ok": true,
+   "ms_per_iter_each": [
+    11.200135571428648,
+    11.033975607142729
+   ],
+   "runs_per_hour_50k": 12.95,
+   "max_torch_mem_mb_each": [
+    3678.98779296875,
+    3678.98779296875
+   ],
+   "gpu_mem_used_max_mb": 846,
+   "temp_max": 80,
+   "sm_clock_min": 1605,
+   "sm_clock_median": 2010,
+   "throttle_samples": []
+  }
+ ],
+ "best_k": {
+  "A0": 1,
+  "A3": 1,
+  "A5": 1
+ }
+}

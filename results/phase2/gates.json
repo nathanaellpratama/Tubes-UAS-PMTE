@@ -1,0 +1,307 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+ "data_C9": {
+  "train_full": [
+   7352,
+   128,
+   9
+  ],
+  "test": [
+   2947,
+   128,
+   9
+  ],
+  "train_subjects_match": true,
+  "fold_sizes": [
+   1788,
+   1409,
+   1409,
+   1356,
+   1390
+  ],
+  "folds": [
+   [
+    1,
+    8,
+    17,
+    25,
+    30
+   ],
+   [
+    3,
+    11,
+    19,
+    26
+   ],
+   [
+    5,
+    14,
+    21,
+    27
+   ],
+   [
+    6,
+    15,
+    22,
+    28
+   ],
+   [
+    7,
+    16,
+    23,
+    29
+   ]
+  ],
+  "gravity_norm_mean": 1.0224428176879883
+ },
+ "features_C9_all_train": {
+  "n_windows": 7352,
+  "max_abs_diff_40": 7.216449660063518e-16,
+  "max_abs_diff_gravity": 9.572204140440022e-15,
+  "pass": true
+ },
+ "data_P9_w50": {
+  "train": [
+   20372,
+   50,
+   9
+  ],
+  "test": [
+   8264,
+   50,
+   9
+  ],
+  "gravity_norm_mean": 1.023655652999878
+ },
+ "features_P9_w50": {
+  "n_windows": 28636,
+  "max_abs_diff_40": 5.551115123125783e-16,
+  "max_abs_diff_gravity": 2.6792804086461786e-14,
+  "pass": true
+ },
+ "features_C9_test": {
+  "n_windows": 2947,
+  "max_abs_diff_40": 4.440892098500626e-16,
+  "max_abs_diff_gravity": 1.9845236565174673e-15,
+  "pass": true
+ },
+ "augment": {
+  "shape_ok": true,
+  "finite": true,
+  "mean_abs_change": 0.08599922806024551
+ },
+ "models": {
+  "M0_w128": {
+   "params": 6489674,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 6312,
+   "in_shape": [
+    8,
+    128,
+    6
+   ],
+   "n_feats": 40,
+   "ok": true
+  },
+  "M0_w50": {
+   "params": 2676298,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 2588,
+   "in_shape": [
+    8,
+    50,
+    6
+   ],
+   "n_feats": 40,
+   "ok": true
+  },
+  "M1_w128": {
+   "params": 468554,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 432,
+   "in_shape": [
+    8,
+    128,
+    6
+   ],
+   "n_feats": 40,
+   "ok": true
+  },
+  "M1_w50": {
+   "params": 468554,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 432,
+   "in_shape": [
+    8,
+    50,
+    6
+   ],
+   "n_feats": 40,
+   "ok": true
+  },
+  "M2_w128": {
+   "params": 505962,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 467,
+   "in_shape": [
+    8,
+    128,
+    9
+   ],
+   "n_feats": 43,
+   "ok": true
+  },
+  "M2_w50": {
+   "params": 505962,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 467,
+   "in_shape": [
+    8,
+    50,
+    9
+   ],
+   "n_feats": 43,
+   "ok": true
+  },
+  "M2lite_w128": {
+   "params": 474698,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 438,
+   "in_shape": [
+    8,
+    128,
+    6
+   ],
+   "n_feats": 46,
+   "ok": true
+  },
+  "M2lite_w50": {
+   "params": 474698,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 438,
+   "in_shape": [
+    8,
+    50,
+    6
+   ],
+   "n_feats": 46,
+   "ok": true
+  },
+  "M3_w128": {
+   "params": 508350,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 459,
+   "in_shape": [
+    8,
+    128,
+    9
+   ],
+   "n_feats": 43,
+   "ok": true
+  },
+  "M3_w50": {
+   "params": 508350,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 459,
+   "in_shape": [
+    8,
+    50,
+    9
+   ],
+   "n_feats": 43,
+   "ok": true
+  },
+  "M3res_w128": {
+   "params": 1156950,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 459,
+   "in_shape": [
+    8,
+    128,
+    9
+   ],
+   "n_feats": 43,
+   "ok": true
+  },
+  "M3res_w50": {
+   "params": 1156950,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 459,
+   "in_shape": [
+    8,
+    50,
+    9
+   ],
+   "n_feats": 43,
+   "ok": true
+  },
+  "M3e2e_w128": {
+   "params": 432318,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 288,
+   "in_shape": [
+    8,
+    128,
+    9
+   ],
+   "n_feats": 0,
+   "ok": true
+  },
+  "M3e2e_w50": {
+   "params": 432318,
+   "out_shape": [
+    8,
+    6
+   ],
+   "flat_dim": 288,
+   "in_shape": [
+    8,
+    50,
+    9
+   ],
+   "n_feats": 0,
+   "ok": true
+  }
+ },
+ "M0_w128_params_equal_6489674": true,
+ "pass": true
+}
