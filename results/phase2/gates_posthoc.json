@@ -1,0 +1,60 @@
+{
+ "models": {
+  "M3e2e_w128": {
+   "params": 432318,
+   "n_feats": 0,
+   "ok": true
+  },
+  "M3e2e_w50": {
+   "params": 432318,
+   "n_feats": 0,
+   "ok": true
+  },
+  "M3e2e_nograv_w128": {
+   "params": 397982,
+   "n_feats": 0,
+   "ok": true
+  },
+  "M3e2e_nograv_w50": {
+   "params": 397982,
+   "n_feats": 0,
+   "ok": true
+  },
+  "M3e2e_nornn_w128": {
+   "params": 464318,
+   "n_feats": 0,
+   "ok": true
+  },
+  "M3e2e_nornn_w50": {
+   "params": 464318,
+   "n_feats": 0,
+   "ok": true
+  },
+  "M3e2e_f40_w128": {
+   "params": 473278,
+   "n_feats": 40,
+   "ok": true
+  },
+  "M3e2e_f40_w50": {
+   "params": 473278,
+   "n_feats": 40,
+   "ok": true
+  }
+ },
+ "causal_prefix_max_diff": 0.0,
+ "P9_w50_causal": {
+  "train": {
+   "n": 20372,
+   "same_labels_as_zerophase": true,
+   "same_total_acc": true,
+   "mean_abs_grav_diff_vs_zerophase": 0.010962477885186672
+  },
+  "test": {
+   "n": 8264,
+   "same_labels_as_zerophase": true,
+   "same_total_acc": true,
+   "mean_abs_grav_diff_vs_zerophase": 0.010418672114610672
+  }
+ },
+ "pass": true
+}

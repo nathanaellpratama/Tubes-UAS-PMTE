@@ -1,6 +1,14 @@
-﻿{
+{
  "workers": 3,
- "exclusive_archs": ["M0", "M3", "M3res", "M3e2e"],
+ "exclusive_archs": [
+  "M0",
+  "M3",
+  "M3res",
+  "M3e2e",
+  "M3e2e_nograv",
+  "M3e2e_nornn",
+  "M3e2e_f40"
+ ],
  "exclusive_augment": false,
  "note": "measured: results/phase2/throughput.json (A1, A3d, A4 with 1/2/3 processes) and throughput_extra.json (A0, A3, A5 with 1/2). Runs/h at 50k iterations: A1 19.9/25.5/26.5, A4 6.9/12.1/12.4, A3d 6.6/4.8/4.7, A0 13.7/11.8, A3 19.2/16.5, A5 14.7/13.0. Shared (3 workers): M1, M2, M2lite (same single-conv type as A1, not measured separately) and every augmented run; exclusive (alone on the GPU): M0, M3 (incl. A3h), M3res, M3e2e. No thermal or HW slowdown observed (max 86 C)."
 }

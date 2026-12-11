@@ -1,0 +1,223 @@
+{
+ "label": "post-hoc explanatory (after the test; the final model is unchanged)",
+ "variants": {
+  "nograv": {
+   "arch": "M3e2e_nograv",
+   "description": "final without the gravity stream"
+  },
+  "nornn": {
+   "arch": "M3e2e_nornn",
+   "description": "final without the BiGRU ([GAP, GMP] directly after MaxPool)"
+  },
+  "f40": {
+   "arch": "M3e2e_f40",
+   "description": "final + the 40 statistical features of M0"
+  }
+ },
+ "runs": [
+  {
+   "run_id": "H_nograv_s0",
+   "data": "C",
+   "seed": 0,
+   "arch": "M3e2e_nograv",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nornn_s0",
+   "data": "C",
+   "seed": 0,
+   "arch": "M3e2e_nornn",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_f40_s0",
+   "data": "C",
+   "seed": 0,
+   "arch": "M3e2e_f40",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nograv_s1",
+   "data": "C",
+   "seed": 1,
+   "arch": "M3e2e_nograv",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nornn_s1",
+   "data": "C",
+   "seed": 1,
+   "arch": "M3e2e_nornn",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_f40_s1",
+   "data": "C",
+   "seed": 1,
+   "arch": "M3e2e_f40",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nograv_s2",
+   "data": "C",
+   "seed": 2,
+   "arch": "M3e2e_nograv",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nornn_s2",
+   "data": "C",
+   "seed": 2,
+   "arch": "M3e2e_nornn",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_f40_s2",
+   "data": "C",
+   "seed": 2,
+   "arch": "M3e2e_f40",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nograv_s3",
+   "data": "C",
+   "seed": 3,
+   "arch": "M3e2e_nograv",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nornn_s3",
+   "data": "C",
+   "seed": 3,
+   "arch": "M3e2e_nornn",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_f40_s3",
+   "data": "C",
+   "seed": 3,
+   "arch": "M3e2e_f40",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nograv_s4",
+   "data": "C",
+   "seed": 4,
+   "arch": "M3e2e_nograv",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_nornn_s4",
+   "data": "C",
+   "seed": 4,
+   "arch": "M3e2e_nornn",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_f40_s4",
+   "data": "C",
+   "seed": 4,
+   "arch": "M3e2e_f40",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_final_P50causal_s0",
+   "data": "P",
+   "window": 50,
+   "seed": 0,
+   "gravity": "causal",
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_final_P50causal_s1",
+   "data": "P",
+   "window": 50,
+   "seed": 1,
+   "gravity": "causal",
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  },
+  {
+   "run_id": "H_final_P50causal_s2",
+   "data": "P",
+   "window": 50,
+   "seed": 2,
+   "gravity": "causal",
+   "arch": "M3e2e",
+   "n_iter": 100000,
+   "lr": 0.0005,
+   "head_dropout": 0.95,
+   "augment": "",
+   "label_smoothing": 0.0
+  }
+ ]
+}

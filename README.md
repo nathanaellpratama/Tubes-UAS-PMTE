@@ -145,18 +145,30 @@ Seleksi dilakukan **tanpa menyentuh test set**: 10 kandidat dievaluasi dengan 5-
 
 | Tahap B, test resmi (protokol C, 5 seed, iterasi terakhir) | Akurasi | Macro F1 | Params | MFLOP | Latensi CPU (model) |
 |---|---|---|---|---|---|
-| M0 Ignatov (Fase 1) | 96,80 ± 0,27 | 96,77 | 6.489.674 | 17,8 | 0,34 ms |
-| M1 = M0 + [GAP, GMP] | 96,54 ± 0,32 | 96,56 | 468.554 | 5,7 | 0,21 ms |
-| M2 = M1 + aliran gravitasi | 96,28 ± 0,51 | 96,31 | 505.962 | 6,2 | 0,30 ms |
-| M3 = M2 + multi-skala + SE | 96,02 ± 0,19 | 96,00 | 508.350 | 6,5 | 0,50 ms |
-| **Final (M3 end-to-end + BiGRU)** | **97,16 ± 0,24** | **97,12** | 432.318 | 12,4 | 3,21 ms |
+| M0 Ignatov (Fase 1) | 96,80 ± 0,27 | 96,77 | 6.489.674 | 17,8 | 0,53 ms |
+| M1 = M0 + [GAP, GMP] | 96,54 ± 0,32 | 96,56 | 468.554 | 5,7 | 0,34 ms |
+| M2 = M1 + aliran gravitasi | 96,28 ± 0,51 | 96,31 | 505.962 | 6,2 | 0,48 ms |
+| M3 = M2 + multi-skala + SE | 96,02 ± 0,19 | 96,00 | 508.350 | 6,5 | 0,77 ms |
+| **Final (M3 end-to-end + BiGRU)** | **97,16 ± 0,24** | **97,12** | 432.318 | 12,4 | 3,23 ms |
 
 - Final vs M0: +0,36 poin, lebih baik di kelima seed (paired t-test p = 0,002), tetapi McNemar per seed tidak signifikan (p = 0,19–0,67). Peningkatannya konsisten tetapi kecil.
 - Galat Sitting→Standing turun 9,5 % → 6,5 %, Standing→Sitting 2,7 % → 0,9 %; Walking→Downstairs naik 2,0 % → 4,9 %.
-- BiGRU membuat latensi batch-1 lebih tinggi meski FLOP lebih kecil (tetap jauh di bawah 1 jendela per 1,28 s).
+- BiGRU membuat latensi batch-1 lebih tinggi meski FLOP lebih kecil (tetap jauh di bawah 1 jendela per 1,28 s). Latensi CPU semua model diukur ulang bersama dalam satu sesi (DECISIONS D40).
 - Jendela 1 s (dataset P, W = 50): 96,20 ± 0,74 (iterasi terakhir) vs M0 94,19 (max-over-test); gravitasi diestimasi dengan filter zero-phase non-kausal (lihat notebook 04).
 
-Notebook: `03_seleksi_metode_usulan.ipynb` (Tahap A, CV, seleksi) dan `04_konfirmasi_test.ipynb` (Tahap B, ablasi, signifikansi, efisiensi). Tabel: `results/cv_candidates.csv`, `cv_refinement.csv`, `proposed_*.csv`; run per-JSON di `results/phase2/`.
+**Analisis post-hoc penjelas** (setelah test, tidak mengubah model final; notebook 04 bagian 11, `results/posthoc_*.csv`, DECISIONS D38–D40):
+
+| Post-hoc explanatory (protokol C, 5 seed) | Akurasi | Δ vs final (p) | Δ vs M0 (p) | Sit→Stand | Latensi CPU |
+|---|---|---|---|---|---|
+| (a) final tanpa aliran gravitasi | 93,92 ± 2,08 | −3,24 (0,018) | −2,88 (0,024) | 5,2 % | 3,14 ms |
+| (b) final tanpa BiGRU | 95,79 ± 0,58 | −1,36 (0,006) | −1,00 (0,011) | 12,6 % | 0,73 ms |
+| (c) final + 40 fitur statistik | 96,47 ± 0,25 | −0,69 (0,007) | −0,33 (0,071) | 7,7 % | 3,30 ms |
+
+- Aliran gravitasi wajib (tanpa itu Lying rusak, F1 99,6 → 90,9); BiGRU yang memberi perbaikan Sitting/Standing; 40 fitur statistik tidak membantu lagi.
+- Per subjek test: final lebih baik di 6 dari 9 subjek (median +0,27 poin), Wilcoxon p = 0,195. Peningkatan konsisten antar-seed, tetapi belum terbukti antar-orang. Hampir semua galat Walking→Downstairs berasal dari subjek 10.
+- Jendela 1 s dengan gravitasi **kausal** (filter satu arah): 95,91 ± 0,20 (iterasi terakhir) / 96,30 ± 0,16 (max-over-test), tetap ±2 poin di atas M0 (94,19).
+
+Notebook: `03_seleksi_metode_usulan.ipynb` (Tahap A, CV, seleksi) dan `04_konfirmasi_test.ipynb` (Tahap B, ablasi, signifikansi, efisiensi, analisis post-hoc). Tabel: `results/cv_candidates.csv`, `cv_refinement.csv`, `proposed_*.csv`; run per-JSON di `results/phase2/`.
 
 ### Kode fase 2 dan cara menjalankan
 
@@ -178,7 +190,9 @@ python -m src.gates_phase2
 python -m src.run_phase2 --suite stageA --workers 3     # 50 run CV (±3,5 jam di RTX 3060 Laptop)
 python -m src.run_phase2 --suite refine --workers 3     # 40 run penyempurnaan (±3,6 jam)
 python -m src.run_phase2 --suite stageB --workers 3     # 24 run test (±2,8 jam)
-python -m src.benchmark_phase2 --models M0 B_M1 B_M2 B_M3 B_final
+python -m src.gates_phase2 posthoc                     # gate analisis post-hoc -> results/phase2/gates_posthoc.json
+python -m src.run_phase2 --suite posthoc --workers 3    # 18 run post-hoc penjelas (±2,3 jam)
+python -m src.benchmark_phase2 --models M0 B_M1 B_M2 B_M3 B_final H_nograv H_nornn H_f40
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=tubes-har notebooks\03_seleksi_metode_usulan.ipynb
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=tubes-har notebooks\04_konfirmasi_test.ipynb
 ```

@@ -132,6 +132,10 @@ ARCH = {
     "M3":     dict(kind="proposed", inputs="bg+g", feats="f40+ang", dyn="multiscale", grav_conv=True),
     "M3res":  dict(kind="proposed", inputs="bg+g", feats="f40+ang", dyn="multiscale_res", grav_conv=True),
     "M3e2e":  dict(kind="proposed", inputs="bg+g", feats="none", dyn="multiscale", grav_conv=True, rnn=True),
+    # post-hoc explanatory ablations of the final model (stage B, after the test; NOT selection candidates)
+    "M3e2e_nograv": dict(kind="proposed", inputs="bg+g", feats="none", dyn="multiscale", grav_conv=False, rnn=True),
+    "M3e2e_nornn":  dict(kind="proposed", inputs="bg+g", feats="none", dyn="multiscale", grav_conv=True, rnn=False),
+    "M3e2e_f40":    dict(kind="proposed", inputs="bg+g", feats="f40", dyn="multiscale", grav_conv=True, rnn=True),
 }
 N_FEATS = {"f40": 40, "f40+ang": 43, "f40+ang+gmean": 46, "none": 0}
 

@@ -193,15 +193,18 @@ GRAVITY_CUTOFF_HZ = 0.3     # UCI HAR: body/gravity separation with a 0.3 Hz But
 FS = 50
 
 
-def load_P9(w: int = 50, use_cache: bool = True):
+def load_P9(w: int = 50, use_cache: bool = True, causal: bool = False):
     """Dataset P (author's raw recordings, `run_UCI.m` segmentation) with 9 channels
     [acc xyz, body_acc xyz, gyro xyz]. The raw recordings have no body/gravity split, so gravity is
     estimated per recording with a 3rd-order Butterworth low-pass at 0.3 Hz (zero-phase, applied to the
     whole recording before segmentation, as in the UCI HAR pre-processing) and body = acc - gravity.
-    Signals are NOT rounded (the 4-digit rounding of P only mimics the author's CSV export)."""
-    from scipy.signal import butter, sosfiltfilt
+    Signals are NOT rounded (the 4-digit rounding of P only mimics the author's CSV export).
+    causal=True (post-hoc control): the same filter applied in ONE direction (`sosfilt`), initial state = steady
+    state of the first sample of the recording, so the gravity estimate at time t uses only samples <= t
+    (inside and before the window), as a real-time system would."""
+    from scipy.signal import butter, sosfilt, sosfilt_zi, sosfiltfilt
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache = CACHE_DIR / f"P9_w{w}.npz"
+    cache = CACHE_DIR / (f"P9_w{w}_causal.npz" if causal else f"P9_w{w}.npz")
     if use_cache and cache.exists():
         z = np.load(cache)
         return {s: {"X": z[f"{s}_X"], "feats": z[f"{s}_F"], "y": z[f"{s}_y"], "subject": z[f"{s}_s"]}
@@ -214,7 +217,11 @@ def load_P9(w: int = 50, use_cache: bool = True):
     for exp, user in pairs:
         acc = _read_raw("acc", exp, user)
         gyr = _read_raw("gyro", exp, user)
-        grav = sosfiltfilt(sos, acc, axis=0)
+        if causal:
+            zi = sosfilt_zi(sos)[:, :, None] * acc[0][None, None, :]       # (n_sections, 2, 3)
+            grav = sosfilt(sos, acc, axis=0, zi=zi)[0]
+        else:
+            grav = sosfiltfilt(sos, acc, axis=0)
         sig = np.concatenate([acc, acc - grav, gyr], axis=1)          # (T, 9)
         split = "test" if user in TEST_USERS_P else "train"
         for _, r in labels[labels.exp == exp].iterrows():

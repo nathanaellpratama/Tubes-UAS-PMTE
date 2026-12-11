@@ -165,6 +165,72 @@ def significance(ref: list[dict], other: list[dict]) -> dict:
             "p_t": float(t.pvalue) if t else math.nan}
 
 
+# --------------------------------------------------------------------------- post-hoc explanatory analyses
+POSTHOC_DESC = {"nograv": "final without gravity stream", "nornn": "final without BiGRU ([GAP, GMP] after MaxPool)",
+                "f40": "final + 40 statistical features"}
+
+
+def posthoc_runs(name: str, seeds=range(5)) -> list[dict]:
+    """Post-hoc explanatory runs H_{name}_s{seed} (after the test; the final model is unchanged)."""
+    return [load(f"H_{name}_s{s}") for s in seeds if available(f"H_{name}_s{s}")]
+
+
+def per_subject(runs_by_model: dict[str, list[dict]], subjects: list[int]) -> pd.DataFrame:
+    """Accuracy per test subject and seed (last iteration). `subjects`: subject id of every test window
+    (same order for all models, checked via y). Returns long table model/seed/subject/n/acc/sit_stand_err."""
+    subj = np.asarray(subjects); rows = []
+    y0 = np.asarray(next(iter(runs_by_model.values()))[0]["y_eval"])
+    for name, runs in runs_by_model.items():
+        for k, r in enumerate(runs):
+            y, p = np.asarray(r["y_eval"]), np.asarray(r["pred_last"])
+            assert np.array_equal(y, y0), "test order differs between models"
+            for sid in np.unique(subj):
+                m = subj == sid; ss = m & np.isin(y, (3, 4))
+                rows.append({"model": name, "seed": k, "subject": int(sid), "n": int(m.sum()),
+                             "acc": 100 * float((p[m] == y[m]).mean()),
+                             "sit_stand_err": 100 * float(((p[ss] != y[ss]) & np.isin(p[ss], (3, 4))).mean())})
+    return pd.DataFrame(rows)
+
+
+def per_subject_test(long: pd.DataFrame, a: str = "M0", b: str = "final") -> tuple[pd.DataFrame, dict]:
+    """Per-subject table (mean over seeds) and Wilcoxon signed-rank test (paired by subject, exact)."""
+    from scipy.stats import wilcoxon
+    g = long.groupby(["model", "subject"]).agg(n=("n", "first"), acc=("acc", "mean"), acc_sd=("acc", "std"),
+                                               sit_stand_err=("sit_stand_err", "mean")).reset_index()
+    wide = g.pivot(index="subject", columns="model")
+    seedwise = long.pivot_table(index=["subject", "seed"], columns="model", values="acc")
+    better = (seedwise[b] > seedwise[a]).groupby("subject").sum()
+    t = pd.DataFrame({"windows": wide[("n", a)], f"{a} acc": wide[("acc", a)], f"{b} acc": wide[("acc", b)],
+                      "Δ (pp)": wide[("acc", b)] - wide[("acc", a)], f"seeds {b} > {a}": better,
+                      f"{a} Sit↔Stand err": wide[("sit_stand_err", a)],
+                      f"{b} Sit↔Stand err": wide[("sit_stand_err", b)]})
+    w = wilcoxon(t[f"{b} acc"], t[f"{a} acc"], method="exact")
+    stat = {"n_subjects": len(t), "subjects_improved": int((t["Δ (pp)"] > 0).sum()),
+            "median_diff": float(t["Δ (pp)"].median()), "mean_diff": float(t["Δ (pp)"].mean()),
+            "wilcoxon_W": float(w.statistic), "wilcoxon_p": float(w.pvalue),
+            "label": "post-hoc explanatory"}
+    return t, stat
+
+
+def plot_per_subject(t: pd.DataFrame, long: pd.DataFrame, a: str = "M0", b: str = "final", name: str = "posthoc_per_subject"):
+    import matplotlib.pyplot as plt
+    order = t.sort_values(f"{a} acc").index.tolist()
+    fig, ax = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw={"width_ratios": [1.6, 1]})
+    xs = np.arange(len(order))
+    for off, m, c in ((-0.12, a, "#7f7f7f"), (0.12, b, "#1f77b4")):
+        sd = long[long.model == m].groupby("subject")["acc"].std().reindex(order)
+        ax[0].errorbar(xs + off, t.loc[order, f"{m} acc"], yerr=sd, fmt="o", color=c, capsize=3, label=m)
+    ax[0].set_xticks(xs, [str(s) for s in order]); ax[0].set_xlabel("test subject (sorted by M0 accuracy)")
+    ax[0].set_ylabel("accuracy (%), mean ± sd over 5 seeds"); ax[0].legend(); ax[0].grid(alpha=0.3)
+    ax[0].set_title("Per-subject test accuracy (post-hoc explanatory)")
+    d = t.loc[order, "Δ (pp)"]
+    ax[1].bar(xs, d, color=["#2ca02c" if v > 0 else "#d62728" for v in d])
+    ax[1].axhline(0, color="k", lw=0.8); ax[1].set_xticks(xs, [str(s) for s in order])
+    ax[1].set_xlabel("test subject"); ax[1].set_ylabel(f"Δ accuracy {b} − {a} (pp)"); ax[1].grid(alpha=0.3, axis="y")
+    fig.tight_layout(); save_fig(fig, name)
+    return fig
+
+
 # --------------------------------------------------------------------------- efficiency
 def flops(arch: str, window: int = 128, head_dropout: float = 0.95) -> dict:
     """FLOPs of one forward pass at batch 1, counted with torch.utils.flop_counter.FlopCounterMode

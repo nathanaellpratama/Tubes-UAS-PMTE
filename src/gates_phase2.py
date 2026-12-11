@@ -64,5 +64,41 @@ def run_gates(device: str = "cuda") -> dict:
     return out
 
 
+def run_posthoc_gates(device: str = "cuda") -> dict:
+    """Gates for the post-hoc explanatory runs: forward pass / parameters of the three ablations of the final
+    model, and causality of the gravity estimate used for dataset P (gravity at t must not change when the
+    recording is cut right after t)."""
+    from scipy.signal import butter, sosfilt, sosfilt_zi
+    from .data import FS, GRAVITY_CUTOFF_HZ, _read_raw
+    out = {"models": {}}
+    for a in ("M3e2e", "M3e2e_nograv", "M3e2e_nornn", "M3e2e_f40"):
+        for w in (128, 50):
+            torch.manual_seed(0)
+            m = build(a, window=w).to(device).eval()
+            raw = torch.randn(8, w, 9, device=device)
+            x, f = make_inputs(raw, a)
+            with torch.no_grad():
+                y = m(x, f.float())
+            out["models"][f"{a}_w{w}"] = {"params": count_params(m), "n_feats": int(f.shape[1]),
+                                          "ok": bool(tuple(y.shape) == (8, 6) and torch.isfinite(y).all())}
+    sos = butter(3, GRAVITY_CUTOFF_HZ, btype="low", fs=FS, output="sos")
+    acc = _read_raw("acc", 1, 1)
+    zi = sosfilt_zi(sos)[:, :, None] * acc[0][None, None, :]
+    full = sosfilt(sos, acc, axis=0, zi=zi)[0]
+    diffs = [float(np.abs(sosfilt(sos, acc[:t], axis=0, zi=zi)[0] - full[:t]).max()) for t in (500, 2000, 5000)]
+    out["causal_prefix_max_diff"] = max(diffs)
+    zp, ca = load_P9(50), load_P9(50, causal=True)
+    out["P9_w50_causal"] = {s: {"n": int(len(ca[s]["y"])), "same_labels_as_zerophase": bool((ca[s]["y"] == zp[s]["y"]).all()),
+                                "same_total_acc": bool(np.array_equal(ca[s]["X"][:, :, :3], zp[s]["X"][:, :, :3])),
+                                "mean_abs_grav_diff_vs_zerophase": float(np.abs((ca[s]["X"][:, :, :3] - ca[s]["X"][:, :, 3:6])
+                                                                          - (zp[s]["X"][:, :, :3] - zp[s]["X"][:, :, 3:6])).mean())}
+                            for s in ("train", "test")}
+    out["pass"] = (all(v["ok"] for v in out["models"].values()) and out["causal_prefix_max_diff"] < 1e-12
+                   and all(v["same_labels_as_zerophase"] and v["same_total_acc"] for v in out["P9_w50_causal"].values()))
+    (RESULTS2 / "gates_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    return out
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_gates(), indent=1))
+    import sys
+    print(json.dumps(run_posthoc_gates() if "posthoc" in sys.argv else run_gates(), indent=1))

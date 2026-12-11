@@ -1,0 +1,66 @@
+{
+  "name": "H_nograv",
+  "arch": "M3e2e_nograv",
+  "hardware": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu134",
+    "cuda": "13.4",
+    "cudnn": 92600,
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+    "torch_threads": 14,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "n_test": 2947,
+  "n_warmup": 50,
+  "n_rep": 1000,
+  "flops": 11958272,
+  "macs": 5979136,
+  "params": 397982,
+  "cpu_ftz": {
+    "latency_model_only": {
+      "median_s": 0.003140149998216657,
+      "mean_s": 0.003050096899896744,
+      "p10_s": 0.002512300001399126,
+      "p90_s": 0.0034203100018203258,
+      "n_warmup": 50,
+      "n_rep": 1000
+    },
+    "latency_end_to_end": {
+      "median_s": 0.003273100002843421,
+      "mean_s": 0.003244666700098605,
+      "p10_s": 0.002617659997486044,
+      "p90_s": 0.003698480002640281,
+      "n_warmup": 50,
+      "n_rep": 1000
+    }
+  },
+  "cuda": {
+    "latency_model_only": {
+      "median_s": 0.001035600002069259,
+      "mean_s": 0.0011556327999496716,
+      "p10_s": 0.0009298899945861194,
+      "p90_s": 0.0015492699996684678,
+      "n_warmup": 50,
+      "n_rep": 1000
+    },
+    "latency_end_to_end": {
+      "median_s": 0.0011784499984059948,
+      "mean_s": 0.0012450429999807965,
+      "p10_s": 0.0010839100024895743,
+      "p90_s": 0.0015015600016340615,
+      "n_warmup": 50,
+      "n_rep": 1000
+    },
+    "throughput_full_test_batch": {
+      "median_s": 0.01972214999841526,
+      "mean_s": 0.01972134200007228,
+      "p10_s": 0.019617560002370738,
+      "p90_s": 0.01983077999902889,
+      "n_warmup": 50,
+      "n_rep": 300,
+      "batch": 2947,
+      "segments_per_s": 149425.89931811698
+    }
+  }
+}

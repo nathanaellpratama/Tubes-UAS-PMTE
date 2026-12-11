@@ -1,0 +1,4 @@
+﻿model,label,gravity,last,max-over-test
+M0 P_author_w50 (phase 1),post-hoc explanatory,— (no gravity input),93.71 ± 0.20,94.19 ± 0.16
+"FINAL, W=50 (section 8)",post-hoc explanatory,zero-phase (non-causal),96.20 ± 0.74,96.26 ± 0.76
+"FINAL, W=50, causal",post-hoc explanatory,causal (one-direction),95.91 ± 0.20,96.30 ± 0.16

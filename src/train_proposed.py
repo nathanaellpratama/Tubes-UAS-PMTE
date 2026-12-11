@@ -52,6 +52,7 @@ class PConfig:
     augment: str = ""              # "" | "full" (scale + time-warp + jitter) | "nowarp" (scale + jitter)
     label_smoothing: float = 0.0
     save_ckpt: bool = True
+    gravity: str = "zerophase"     # P only: "zerophase" (sosfiltfilt, default) | "causal" (post-hoc control)
 
 
 def set_seed(seed: int):
@@ -70,7 +71,7 @@ def load_splits(cfg: PConfig) -> dict:
         d = load_C9()
         return {s: (d[s]["X"], d[s]["y"], d[s]["subject"]) for s in ("train", "val", "test")}
     if cfg.data == "P":
-        d = load_P9(cfg.window)
+        d = load_P9(cfg.window, causal=(cfg.gravity == "causal"))
         return {s: (d[s]["X"], d[s]["y"], d[s]["subject"]) for s in ("train", "test")}
     raise ValueError(cfg.data)
 

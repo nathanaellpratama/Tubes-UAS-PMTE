@@ -62,7 +62,32 @@ def suite_runs(suite: str):
         return _from_json("refine_configs.json")
     if suite == "stageB":
         return _from_json("stageB_runs.json")
+    if suite == "posthoc":
+        return _from_json("posthoc_runs.json")
     raise ValueError(suite)
+
+
+POSTHOC = {  # post-hoc explanatory ablations of the frozen final model (do NOT change the final model)
+    "nograv": ("M3e2e_nograv", "final without the gravity stream"),
+    "nornn": ("M3e2e_nornn", "final without the BiGRU ([GAP, GMP] directly after MaxPool)"),
+    "f40": ("M3e2e_f40", "final + the 40 statistical features of M0"),
+}
+
+
+def make_posthoc(final: dict, seeds=range(5)) -> dict:
+    """Writes results/phase2/posthoc_runs.json (label: post-hoc explanatory)."""
+    fc = {k: final["config"][k] for k in ("arch",) + RECIPE_KEYS}
+    runs = []
+    for s in seeds:
+        for name, (arch, _) in POSTHOC.items():
+            runs.append({"run_id": f"H_{name}_s{s}", "data": "C", "seed": s, **{**fc, "arch": arch}})
+    for s in range(3):
+        runs.append({"run_id": f"H_final_P50causal_s{s}", "data": "P", "window": 50, "seed": s,
+                     "gravity": "causal", **fc})
+    spec = {"label": "post-hoc explanatory (after the test; the final model is unchanged)",
+            "variants": {k: {"arch": a, "description": d} for k, (a, d) in POSTHOC.items()}, "runs": runs}
+    (RESULTS2 / "posthoc_runs.json").write_text(json.dumps(spec, indent=1), encoding="utf-8")
+    return spec
 
 
 CHAIN = {  # ablation chain from M1 to the final architecture (stage B)
