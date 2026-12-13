@@ -13,6 +13,13 @@ Tugas Besar mata kuliah Pembelajaran Mendalam untuk Teknik Elektro (S2, Telkom U
 
 Metrik yang dilaporkan: akurasi, F1 per kelas (dan macro-F1), serta waktu inferensi. Setiap keputusan implementasi yang tidak trivial dicatat di [`DECISIONS.md`](DECISIONS.md).
 
+## Dokumen
+
+| File | Isi |
+|---|---|
+| [`report/Laporan_IEEE_Kelompok10.pdf`](report/Laporan_IEEE_Kelompok10.pdf) · [`.docx`](report/Laporan_IEEE_Kelompok10.docx) | Laporan akhir (template IEEE conference, bahasa Inggris) |
+| [`report/Perbandingan_Paper_UCI_HAR.pdf`](report/Perbandingan_Paper_UCI_HAR.pdf) · [`.docx`](report/Perbandingan_Paper_UCI_HAR.docx) | Perbandingan hasil dengan 9 paper 2023–2026 yang memakai UCI HAR |
+
 ---
 
 ## Fase 1 — Replikasi Ignatov (2018) (selesai)

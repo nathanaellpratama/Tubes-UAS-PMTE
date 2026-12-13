@@ -7,3 +7,4 @@ __pycache__/
 *.pdf
 results/quick/
 results/phase2/claims/
+!report/*.pdf
